@@ -7,6 +7,7 @@ from pydantic import Field
 
 from . import db
 from .finance import Budget, Due, Totals, budget, totals
+from .forecast import Forecast, predict
 from .models import Model, Money, State
 
 
@@ -24,6 +25,7 @@ class Radar(Model):
 
 
 class Overview(Model):
+    forecast: Forecast
     state: State
     radar: Radar
     plan: Budget
@@ -45,7 +47,9 @@ class Projection(Model):
     reserve: D
 
 
-def radar(s: State, threshold: int = 25) -> Radar:
+def radar(s: State, threshold: int | None = None) -> Radar:
+    if threshold is None:
+        threshold = int(os.getenv("DROP_THRESHOLD", "25"))
     recent = totals(s.entries, s.today)
     previous = totals(s.entries, s.today - timedelta(days=7), 14)
     observed = len(
@@ -107,7 +111,10 @@ router = APIRouter(prefix="/api")
 def overview(ctx: db.WorkerContext) -> Overview:
     s = db.state(*ctx)
     return Overview(
-        state=s, radar=radar(s, int(os.getenv("DROP_THRESHOLD", "25"))), plan=budget(s)
+        forecast=predict(s),
+        state=s,
+        radar=radar(s),
+        plan=budget(s),
     )
 
 

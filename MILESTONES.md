@@ -1,5 +1,7 @@
 # ShiftShield engineering report
 
+This file covers the original six milestones. See [the upgrade report](UPGRADES.md) for subsequent changes and current limitations.
+
 This tracks sections 18, 19 and 24 of the supplied blueprint. The project started with the blueprint alone. The milestone counts below record the cumulative pytest results during implementation. The final suite includes additional integration and boundary tests.
 
 ## 1. Foundation

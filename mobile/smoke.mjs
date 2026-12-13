@@ -1,6 +1,9 @@
-﻿import { chromium } from "playwright";
+import { chromium } from "playwright";
 import assert from "node:assert/strict";
-const b = await chromium.launch({ channel: "msedge", headless: true });
+const b = await chromium.launch({
+  channel: process.env.CI ? undefined : "msedge",
+  headless: true,
+});
 const paced = process.argv.includes("--rehearse");
 const start = Date.now();
 async function cue(seconds, topic) {

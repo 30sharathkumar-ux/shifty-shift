@@ -1,3 +1,5 @@
+import asyncio
+import contextlib
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -8,15 +10,35 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import copilot, db, imports, insights, safety, sample
+from . import (
+    briefings,
+    copilot,
+    db,
+    feed,
+    identity,
+    imports,
+    insights,
+    ocr,
+    safety,
+    sample,
+    timeline,
+)
 from .models import Confirm, Result, Save, Session, Signup, Source, State, Update
 
 
 @asynccontextmanager
 async def lifespan(app):
+    identity.cipher()
     with db.connect() as c:
-        c.execute(Path(__file__).with_name("001.sql").read_text())
-    yield
+        for migration in sorted(Path(__file__).parent.glob("[0-9]*.sql")):
+            c.execute(migration.read_text())
+    task = asyncio.create_task(briefings.scheduler())
+    try:
+        yield
+    finally:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
 
 
 app = FastAPI(lifespan=lifespan)
@@ -36,10 +58,9 @@ hits = defaultdict(deque)
 @app.middleware("http")
 async def limits(request, call_next):
     if request.method == "POST":
-        if (
-            not request.headers.get("content-length", "").isdigit()
-            or int(request.headers["content-length"]) > 300000
-        ):
+        if not request.headers.get("content-length", "").isdigit() or int(
+            request.headers["content-length"]
+        ) > (2810000 if request.url.path == "/api/ocr" else 300000):
             return JSONResponse({"detail": "Request too large"}, 413)
         q = hits[request.client.host]
         now = monotonic()
@@ -77,7 +98,7 @@ def source(body: Source, ctx: db.WorkerContext) -> Result:
 
 @app.post("/api/entry")
 def entry(body: Save, ctx: db.WorkerContext) -> Result:
-    if not db.save(*ctx, body.entry):
+    if not db.save(*ctx, body.entry, "ocr" if body.scan else "manual", body.scan):
         raise HTTPException(409, "Duplicate reference")
     db.audit(*ctx, "Recorded " + body.entry.kind)
     return Result(message="Entry saved")
@@ -101,7 +122,17 @@ def delete(body: Confirm, ctx: db.WorkerContext) -> Result:
     return Result(message="Profile deleted")
 
 
-for module in [imports, insights, copilot, safety]:
+for module in [
+    feed,
+    identity,
+    timeline,
+    briefings,
+    imports,
+    insights,
+    copilot,
+    safety,
+    ocr,
+]:
     app.include_router(module.router)
 web = Path(__file__).resolve().parents[1] / "mobile" / "dist"
 if web.exists():

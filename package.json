@@ -19,6 +19,8 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "embedded-postgres": "^17.12.0-beta.19"
+    "@tesseract.js-data/eng": "^1.0.0",
+    "embedded-postgres": "^17.12.0-beta.19",
+    "tesseract.js": "^7.0.0"
   }
 }

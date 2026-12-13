@@ -1,4 +1,6 @@
-﻿import { Briefing } from "./Briefing";
+import { Recover } from "./Identity";
+import { Receipt } from "./Receipt";
+import { Briefing } from "./Briefing";
 import React, { useState } from "react";
 import { View, Text, Platform } from "react-native";
 import * as Picker from "expo-document-picker";
@@ -46,6 +48,7 @@ export function Welcome({ start }: any) {
         ))}
       </Card>
       <Briefing />
+      <Recover start={start} />
       <Card title="Or create a demo profile">
         <Note>
           Use fictional details only. Your name, work types and sources organise
@@ -53,7 +56,11 @@ export function Welcome({ start }: any) {
         </Note>
         <Field label="Display name" value={name} set={N} />
         <Note>Copilot language</Note>
-        <Options items={["English", "Kannada"]} value={language} set={L} />
+        <Options
+          items={["English", "Kannada", "Hindi"]}
+          value={language}
+          set={L}
+        />
         <Note>Select your work types</Note>
         <Row>
           {["Delivery", "Driver", "Freelancer", "Home service", "Other"].map(
@@ -193,13 +200,13 @@ export function Editor({ state, initial, save }: any) {
           .filter(([, x]) => x)
           .map(([k, x]) => k + " " + x)
           .join(" · ")}
-        save={() => save("entry", { entry })}
+        save={() => save("entry", { entry, scan: initial.scan })}
       />
     </Card>
   );
 }
 
-export function Ledger({ data, go, run, save }: any) {
+export function Ledger({ data, go, run, save, edit }: any) {
   const [name, N] = useState(""),
     [csv, C] = useState(""),
     [preview, P] = useState<any>();
@@ -230,6 +237,7 @@ export function Ledger({ data, go, run, save }: any) {
           }}
         />
       </Card>
+      <Receipt run={run} edit={edit} />
       <Card title="Import earnings">
         {!state.consent ? (
           <Button soft label="Manage CSV access" on={() => go("Profile")} />

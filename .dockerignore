@@ -1,0 +1,14 @@
+**
+!backend/
+!backend/*.py
+!backend/*.sql
+!backend/*.cjs
+!requirements.txt
+!package*.json
+!mobile/
+!mobile/*.ts
+!mobile/*.tsx
+!mobile/*.js
+!mobile/*.json
+!mobile/public/
+!mobile/public/scratchpad.html

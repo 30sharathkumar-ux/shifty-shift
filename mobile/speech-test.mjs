@@ -1,7 +1,10 @@
-﻿// Web Speech contract test. No audio or microphone access.
+// Web Speech contract test. No audio or microphone access.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({ channel: "msedge", headless: true });
+const browser = await chromium.launch({
+  channel: process.env.CI ? undefined : "msedge",
+  headless: true,
+});
 const page = await browser.newPage({ viewport: { width: 360, height: 780 } });
 page.setDefaultTimeout(5000);
 const click = (name) => page.getByRole("button", { name, exact: true }).click();

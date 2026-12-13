@@ -209,6 +209,38 @@ export function Home({ data, go, wide }: any) {
             on={() => go("Plan")}
           />
         </View>
+        <Card title="Next 7 days · gross forecast">
+          {data.forecast.estimate == null ? (
+            <Note>
+              Needs three consecutive weeks with recorded income every day.
+            </Note>
+          ) : (
+            <>
+              <Pair
+                label="Experimental estimate"
+                value={money(data.forecast.estimate)}
+              />
+              <Pair
+                label="Illustrative range"
+                value={
+                  money(data.forecast.low) + " – " + money(data.forecast.high)
+                }
+              />
+              <Note>
+                Weekly gross, oldest first ·{" "}
+                {data.forecast.weeks.map(money).join(", ")}. Each new week gets
+                50% weight. Range adds and subtracts the largest historical
+                forecast error, floored at zero.
+              </Note>
+              <Note>
+                Mean absolute error {money(data.forecast.mean_error)} over{" "}
+                {data.forecast.holdouts} held-out week(s). Limited data. Future
+                earnings can fall outside this range. Your saved plan stays
+                separate.
+              </Note>
+            </>
+          )}
+        </Card>
         <Card title="Spending plan">
           <Budget p={p} {...state.plan} />
           {p.due.map((b: any, i: number) => (

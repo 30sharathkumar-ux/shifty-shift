@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   View,
   Text,
@@ -25,6 +25,10 @@ import {
 import { Welcome, Editor, Ledger, Planner } from "./Forms";
 import { Home } from "./Dashboard";
 import { Partner, Scan } from "./Safety";
+import { Briefings } from "./Briefings";
+import { Timeline } from "./Timeline";
+import { FeedCard } from "./Feed";
+import { Identity } from "./Identity";
 import { Ask } from "./Ask";
 const tabs = ["Home", "Income", "Plan", "Ask AI", "Profile"];
 const icons = ["grid", "layers", "calendar", "message-circle", "user"] as const;
@@ -72,7 +76,14 @@ export default function App() {
   }, []);
   function start(body: any) {
     run(async () => {
-      remember((await api("signup", { ...body, confirm: true })).token);
+      remember(
+        (
+          await api("code" in body ? "recover" : "signup", {
+            ...body,
+            confirm: true,
+          })
+        ).token,
+      );
       await reload();
       go("Home");
     });
@@ -80,7 +91,7 @@ export default function App() {
   function save(path: string, body: any) {
     run(async () => {
       const r = await api(path, { ...body, confirm: true });
-      if (path === "delete") {
+      if (path === "delete" || path === "logout") {
         remember("");
         D(null);
         go("Home");
@@ -156,13 +167,19 @@ export default function App() {
           {!state ? (
             <Welcome start={start} />
           ) : tab === "Home" ? (
-            <Home {...common} wide={wide} />
+            <>
+              <Home {...common} wide={wide} />
+              <Briefings run={run} />
+            </>
           ) : tab === "Income" ? (
             <Ledger {...common} />
           ) : tab === "Entry" ? (
             <Editor {...common} initial={draft} />
           ) : tab === "Plan" ? (
-            <Planner {...common} />
+            <>
+              <Planner {...common} />
+              <Timeline run={run} />
+            </>
           ) : tab === "Ask AI" ? (
             <>
               <Ask {...common} />
@@ -192,6 +209,8 @@ export default function App() {
                   save={() => save("consent", { allowed: !state.consent })}
                 />
               </Card>
+              <Briefings settings run={run} />
+              <FeedCard run={run} refresh={reload} />
               <Partner run={run} />
               <Card title="Recent activity">
                 {state.audit.map((a: any, i: number) => (
@@ -200,6 +219,7 @@ export default function App() {
                   </Note>
                 ))}
               </Card>
+              <Identity run={run} save={save} />
               <Card title="End demo">
                 <Note>
                   This session is local to this device or browser tab. Delete

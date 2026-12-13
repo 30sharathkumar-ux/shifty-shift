@@ -11,11 +11,13 @@ from . import db
 from .finance import budget, totals
 from .insights import Projection, Scenario, simulate
 from .models import Model, Money, State
+from .routing import Route, choose
 
 
 class Question(Model):
+    use_model: bool = False
     text: str = Field(min_length=1, max_length=500)
-    language: Literal["English", "Kannada"]
+    language: Literal["English", "Kannada", "Hindi"]
 
 
 class Draft(Model):
@@ -27,7 +29,8 @@ class Draft(Model):
 
 
 class Answer(Model):
-    tool: str
+    tool: Route
+    engine: Literal["model", "rules", "fallback"] = "rules"
     reply: str
     draft: Draft | None = None
     scenario: Projection | None = None
@@ -36,7 +39,8 @@ class Answer(Model):
 class Context(TypedDict, total=False):
     question: Question
     state: State
-    route: str
+    route: Route
+    engine: str
     answer: Answer
 
 
@@ -45,19 +49,27 @@ def supervisor(ctx: Context):
     route = "clarify"
     if re.search("otp|pin\\b|transfer|withdraw|invest|password", q):
         route = "clarify"
-    elif re.search("what if|%|scenario|falls|ಇಳಿಕೆ", q):
+    elif re.search("what if|%|scenario|falls|ಇಳಿಕೆ|percent|प्रतिशत", q):
         route = "scenario"
-    elif re.search("spent|earned|add |record |ಖರ್ಚು|ಗಳಿಸಿದೆ", q):
+    elif re.search("spent|earned|add |record |ಖರ್ಚು|ಗಳಿಸಿದೆ|कमाए|कमाया|खर्च", q):
         route = "draft"
-    elif re.search("rent|spend|budget|ಬಾಡಿಗೆ|agutta", q):
+    elif re.search("rent|spend|budget|ಬಾಡಿಗೆ|agutta|किराया|बजट", q):
         route = "budget"
-    elif re.search("income|earn|net|ಆದಾಯ", q):
+    elif re.search("income|earn|net|ಆದಾಯ|कमाई|आय", q):
         route = "income"
-    return {"route": route}
+    if ctx["question"].use_model and not re.search(
+        r"otp|pin\b|transfer|withdraw|invest|password|@|\d{8,}", q
+    ):
+        selection = choose(q)
+        return {
+            "route": selection or route,
+            "engine": "model" if selection else "fallback",
+        }
+    return {"route": route, "engine": "rules"}
 
 
 def extract(q: str, s: State) -> Draft | None:
-    if len(re.findall(r"earned|spent|ಖರ್ಚು|ಗಳಿಸಿದೆ", q)) > 1:
+    if len(re.findall(r"earned|spent|ಖರ್ಚು|ಗಳಿಸಿದೆ|कमाए|कमाया|खर्च", q)) > 1:
         return None
     dates = re.findall(r"\b\d{4}-\d\d-\d\d\b", q)
     nums = re.findall(
@@ -65,18 +77,18 @@ def extract(q: str, s: State) -> Draft | None:
     )
     days = [
         s.today - timedelta(days=i)
-        for i, words in enumerate(("today|ಇಂದು", "yesterday|ನಿನ್ನೆ"))
+        for i, words in enumerate(("today|ಇಂದು|आज", "yesterday|ನಿನ್ನೆ"))
         if re.search(words, q)
     ]
     days.extend(date.fromisoformat(x) for x in dates)
-    income = bool(re.search("earned|income|ಗಳಿಸಿದೆ", q))
+    income = bool(re.search("earned|income|ಗಳಿಸಿದೆ|कमाया|कमाए", q))
     sources = [x for x in s.profile.sources if x.lower() in q]
     label = next(
         (
             label
             for pattern, label in [
-                ("petrol|fuel|ಪೆಟ್ರೋಲ್", "Fuel"),
-                ("food|meal|ಊಟ", "Food"),
+                ("petrol|fuel|ಪೆಟ್ರೋಲ್|पेट्रोल", "Fuel"),
+                ("food|meal|ಊಟ|खाने", "Food"),
                 ("repair", "Repairs"),
             ]
             if re.search(pattern, q)
@@ -100,7 +112,25 @@ def respond(ctx: Context):
     tool = ctx["route"]
 
     def result(en, ka, **kw):
-        return {"answer": Answer(tool=tool, reply=ka if kn else en, **kw)}
+        if q.language == "Hindi":
+            reply = "जानकारी अधूरी है। अपनी योजना जाँचें या एक बार में एक सवाल पूछें।"
+            if kw.get("draft"):
+                reply = "राशि, तारीख और श्रेणी जाँचें। पुष्टि के बाद ही रिकॉर्ड सहेजा जाएगा।"
+            elif "₹" in en:
+                prefix = {
+                    "income": "पिछले 7 दिन की कमाई में से कटौती और काम का खर्च घटाने पर ",
+                    "budget": "अगले 7 दिन का अनुमान। नकद + अनुमानित आय − बिल − बचत = ",
+                    "scenario": "अगले 7 दिन में आय घटने का उदाहरण। बिल और बचत के बाद ",
+                }[tool]
+                reply = prefix + math
+            return {
+                "answer": Answer(tool=tool, engine=ctx["engine"], reply=reply, **kw)
+            }
+        return {
+            "answer": Answer(
+                tool=tool, engine=ctx["engine"], reply=ka if kn else en, **kw
+            )
+        }
 
     try:
         if tool == "draft":
@@ -133,10 +163,12 @@ def respond(ctx: Context):
                     + ". ಹಣ ಬರುವ ದಿನ ಮತ್ತು ಬಾಡಿಗೆ ದಿನ ಪರಿಶೀಲಿಸಿ.",
                 )
         if tool == "scenario":
-            values = re.findall(r"(?<![\d.-])(\d+(?:\.\d+)?)\s*%", text)
+            values = re.findall(
+                r"(?<![\d.-])(\d+(?:\.\d+)?)\s*(?:%|percent|प्रतिशत)", text
+            )
             if (
                 len(values) == 1
-                and re.search("drop|fall|down|decrease|ಇಳಿಕೆ", text)
+                and re.search("drop|fall|down|decrease|ಇಳಿಕೆ|घट|कम हो", text)
                 and not re.search("month|year|increase|rise", text)
             ):
                 p = simulate(s, Scenario(drop=D(values[0])))

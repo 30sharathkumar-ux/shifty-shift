@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShiftShield · Live scratchpad</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f7f5;color:#153d39;font:16px/1.55 system-ui}
+main{margin:auto;max-width:850px;padding:32px 16px}
+a{color:#006853}h1{margin:20px 0 0;letter-spacing:-1px}
+p{margin:8px 0 20px}
+form,section{padding:20px;background:white;border-radius:18px;border:1px solid #d6e6df;margin:18px 0}
+form{display:flex;flex-wrap:wrap;gap:16px;align-items:end}
+label{flex:1;min-width:135px;font-weight:600}
+input,button{display:block;padding:12px;font:inherit;border-radius:10px}
+input{width:100%;margin-top:6px;border:1px solid #759e95}
+button{background:#006853;color:white;border:none;cursor:pointer;font-weight:600}
+button:disabled{opacity:.6}
+output{font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+th,td{padding:12px 4px;border-bottom:1px solid #e2eae7;overflow-wrap:anywhere}
+td:last-child{font-weight:700;color:#006853}
+tr.fail td:last-child{color:#a33011}
+@media(max-width:520px){section{padding:10px}table{font-size:12px}td:first-child{width:33%}}
+</style>
+<main>
+<a href="/">← ShiftShield</a>
+<h1>Live scratchpad</h1>
+<p>Run checks against this server using a fresh copy of Ravi’s synthetic data. The test removes its profile when it finishes. Your signed-in profile stays separate.</p>
+<form id="controls">
+<label>Income drop (%)<input id="drop" type="number" min="0" max="100" required value="35"></label>
+<label>Extra cost (₹)<input id="cost" type="number" min="0" max="100000" required value="0"></label>
+<button>Run live checks</button>
+</form>
+<output id="status" aria-live="polite">Ready to test</output>
+<section>
+<table><thead><tr><th>Check</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody></tbody></table>
+</section>
+<p>The baseline uses ₹4,500 cash, ₹3,000 estimated income, ₹5,200 in bills and a ₹1,000 reserve. Scenario and timeline results come from Python. No external providers are called.</p>
+</main>
+<script>
+const form=document.querySelector("form"),rows=document.querySelector("tbody"),statusLine=document.querySelector("output")
+form.onsubmit=async event=>{
+ event.preventDefault()
+ const inputs={drop:document.querySelector("#drop").valueAsNumber,extra:document.querySelector("#cost").valueAsNumber}
+ const button=form.querySelector("button")
+ button.disabled=true
+ rows.replaceChildren()
+ statusLine.textContent="Checking local API…"
+ let token,passed=0,total=0,problem=""
+ async function call(path,body,expected=200){
+   const headers={"Content-Type":"application/json"}
+   if(token)headers.Authorization="Bearer "+token
+   const r=await fetch("/api/"+path,{method:body?"POST":"GET",headers,body:JSON.stringify(body),cache:"no-store",redirect:"error"})
+   if(r.status!==expected)throw Error(path+" returned HTTP "+r.status)
+   return r.json()
+ }
+ function check(label,want,got){
+   const row=rows.insertRow(),ok=want===got
+   if(ok)passed++;else row.className="fail"
+   total++
+   for(const value of [label,want,got,ok?"Pass":"Fail"])row.insertCell().textContent=String(value)
+ }
+ try{
+   await call("state",undefined,401)
+   check("Anonymous access","Denied","Denied")
+   token=(await call("signup",{demo:"Ravi",confirm:true})).token
+   const before=await call("overview")
+   check("Net earnings (₹)",4100,Number(before.radar.recent.net))
+   check("Income change (%)",-35,Number(before.radar.change))
+   check("Forecast (₹)",5775,Number(before.forecast.estimate))
+   check("Baseline (₹)",1300,Number(before.plan.safe))
+   const fixed=await call("scenario",{drop:35})
+   check("35% drop (₹)",250,Number(fixed.hypothetical.safe))
+   const scenario=await call("scenario",inputs)
+   const series=await call("timeline",{...inputs,extra_on:1})
+   check("Day 7 vs scenario (₹)",Number(scenario.hypothetical.safe),Number(series.points[6].available))
+   check("Timeline days",30,series.points.length)
+   const reply=await call("ask",{text:"मेरी कमाई कितनी है?",language:"Hindi",use_model:false})
+   check("Hindi copilot","income",reply.tool)
+   check("Grounded answer",true,reply.reply.includes("4100"))
+   await call("scenario",{drop:101},422)
+   check("Invalid drop","Rejected","Rejected")
+   const after=await call("overview")
+   check("Ledger unchanged",true,JSON.stringify(before.state.entries)===JSON.stringify(after.state.entries))
+ }catch(e){problem=e.message}
+ finally{
+   if(token)try{
+     await call("delete",{confirm:true})
+     await call("state",undefined,401)
+     check("Test session removed",true,true)
+   }catch{problem+=" Cleanup could not be verified."}
+   statusLine.textContent=(problem?"Stopped · "+problem+" · ":"")+passed+" of "+total+" checks passed"
+   button.disabled=false
+ }
+}
+</script>
+</html>

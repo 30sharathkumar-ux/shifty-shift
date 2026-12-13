@@ -25,7 +25,7 @@ class Confirm(Model):
 
 class Profile(Model):
     name: Label
-    language: Literal["English", "Kannada"] = "English"
+    language: Literal["English", "Kannada", "Hindi"] = "English"
     categories: list[Label] = Field(min_length=1, max_length=10)
     sources: list[Label] = Field(min_length=1, max_length=20)
 
@@ -86,12 +86,13 @@ class Entry(Model):
 
 
 class Save(Confirm):
+    scan: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
     entry: Entry
 
 
 class Record(Entry):
     id: UUID
-    origin: Literal["manual", "imported", "synthetic"]
+    origin: Literal["manual", "imported", "synthetic", "ocr"]
     verification: Literal["unverified"]
 
 

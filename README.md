@@ -1,5 +1,9 @@
 # ShiftShield
 
+Open the [live scratchpad](http://127.0.0.1:8000/scratchpad.html) while the server is running. Adjust the income drop and extra cost, then run the checks. Keep the tab open through cleanup so the temporary synthetic profile can be deleted.
+
+See [Upgrades and test evidence](UPGRADES.md) for phases 7–15, including model setup, OCR, recovery and automation.
+
 A local hackathon demo for workers with irregular income. See the [original blueprint](ShiftShield_Product_Blueprint%20%281%29.md), [milestone report](MILESTONES.md) and [presenter guide](demo/REHEARSAL.md).
 
 ## Run on Windows
@@ -27,7 +31,7 @@ npm.cmd run build
 npm.cmd start
 ```
 
-The launcher starts PostgreSQL on loopback port 55439 when needed, applies the idempotent initial schema and serves the exported app and API together on port 8000. A fresh database can take a minute to initialise. The password and cluster live under `%LOCALAPPDATA%\ShiftShieldDemo` outside this repository. Avoid sharing that directory. To use a separate disposable PostgreSQL database, set `DATABASE_URL` in the backend process before launch. It must allow schema creation. The tests use the same database with fresh demo accounts and clean up their own profiles.
+The launcher starts PostgreSQL on loopback port 55439 when needed, applies the numbered schema migrations and serves the exported app and API together on port 8000. A fresh database can take a minute to initialise. The password and cluster live under `%LOCALAPPDATA%\ShiftShieldDemo` outside this repository. Avoid sharing that directory. To use a separate disposable PostgreSQL database, set `DATABASE_URL` and a stable Fernet `SHIFT_PROFILE_KEY` in the backend process before launch. It must allow schema creation. The tests use the same database with fresh demo accounts and clean up their own profiles.
 
 Ctrl+C stops the foreground API. The local database runs separately. After the API stops, the bundled PostgreSQL utility can shut down this project's cluster without erasing it.
 
@@ -45,6 +49,7 @@ npm.cmd test
 npm.cmd --prefix mobile run check
 npm.cmd run e2e
 npm.cmd --prefix mobile run speech
+npm.cmd --prefix mobile run upgrades
 npm.cmd run rehearse
 ```
 
@@ -58,7 +63,7 @@ For web changes, run `npm.cmd run build` before restarting. Export replaces the 
 - Closing funds equal cash plus estimated inflows less upcoming essentials. Subtracting the chosen reserve yields estimated discretionary funds. Negative results indicate a possible shortfall. Missing cash or income stays unknown. The estimate cannot establish whether a payment will arrive before rent falls due.
 - Radar compares gross daily averages from the last seven calendar days and the prior fourteen. All 21 days must contain income and the earlier total must be positive. The default threshold is a 25% drop. Set backend `DROP_THRESHOLD` to a positive integer percentage before launch to change it. The metric describes recorded history only.
 - The simulator scales expected earnings by the remaining percentage and working days out of seven, then subtracts fixed losses and receipts delayed beyond the window. Income floors at zero. Extra expenses enter once per simulation. Scenarios and alerts are calculated on request and never booked as earnings.
-- LangGraph routes one supported question at a time to read-only Python logic. Replies use fixed English or Kannada templates. Microphone and playback use browser capabilities where present. Browser speech recognition may involve a browser provider. Use text for an offline walkthrough.
+- LangGraph routes one supported question at a time to read-only Python logic. Replies use English, Kannada or Hindi templates. Microphone and playback use supported browsers or a custom native build. Browser speech recognition may involve a browser provider. Use text for an offline walkthrough.
 
 ### CSV example
 
@@ -68,4 +73,4 @@ Required headers are `day,source,amount`. Optional headers are `label,tips,bonus
 
 ## Scope
 
-This standalone demo uses synthetic records, plaintext loopback HTTP and a local database. It has no production identity recovery, managed encryption at rest, live bank or gig-platform connections, hosted model credentials, OCR, real payment provider, or deployment hardening. Mock incentive events write only to the event history. No payment instruction leaves the app. The user-facing scan explains text indicators and cannot establish message authenticity. See the milestone report for remaining validation.
+This standalone demo uses synthetic records, plaintext loopback HTTP and a local database. It has no production identity recovery, managed encryption at rest, live bank or gig-platform connections, bundled hosted model credentials, real payment provider, or deployment hardening. Mock incentive events write only to the event history. No payment instruction leaves the app. The user-facing scan explains text indicators and cannot establish message authenticity. See the milestone report for remaining validation.

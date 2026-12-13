@@ -1,11 +1,13 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.main import app
+from backend.main import app, hits
 
 
 @pytest.fixture
 def client():
+    # Each test starts with an independent per-IP request window.
+    hits.clear()
     with TestClient(app) as c:
         yield c
 
@@ -23,6 +25,7 @@ def account(client):
                 "profile": profile,
             },
         )
+        assert res.status_code == 200, res.status_code
         h = {"Authorization": "Bearer " + res.json()["token"]}
         sessions.append(h)
         return h

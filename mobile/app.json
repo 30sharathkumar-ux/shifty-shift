@@ -1,1 +1,1 @@
-{"expo":{"name":"ShiftShield","slug":"shiftshield","version":"1.0.0","android":{"package":"in.shiftshield.demo"},"plugins":["expo-secure-store","expo-document-picker"]}}
+{"expo":{"name":"ShiftShield","slug":"shiftshield","version":"1.0.0","android":{"package":"in.shiftshield.demo"},"plugins":["expo-secure-store","expo-document-picker","expo-speech-recognition"]}}

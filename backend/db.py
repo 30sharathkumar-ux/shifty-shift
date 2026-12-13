@@ -41,7 +41,7 @@ def auth(authorization: str = Header("")):
         raise HTTPException(401, "Sign in again")
     with connect() as c:
         row = c.execute(
-            "select id from workers where token_hash=%s for update",
+            "select id from workers where token_hash=%s and expires_at>now() for update",
             (digest(authorization[7:]),),
         ).fetchone()
         if not row:
@@ -50,10 +50,12 @@ def auth(authorization: str = Header("")):
 
 
 def create(c, p):
+    from .identity import seal
+
     token = secrets.token_urlsafe(32)
     w = c.execute(
         "insert into workers(token_hash,profile) values(%s,%s) returning id",
-        (digest(token), Jsonb(p.model_dump(exclude={"sources"}))),
+        (digest(token), Jsonb(seal(p.model_dump(exclude={"sources"})))),
     ).fetchone()["id"]
     for name in set(p.sources):
         add_source(c, w, name)
@@ -82,7 +84,7 @@ def save(c, w, e: Entry, origin="manual", fingerprint=None):
         ).fetchone()
     ):
         raise HTTPException(422, "Add the income source first")
-    if e.reference and e.source:
+    if e.reference and e.source and origin != "ocr":
         fingerprint = digest(repr((e.source, e.reference)))
     data = e.model_dump()
     fields = ",".join(data)
@@ -96,7 +98,9 @@ def state(c, w) -> State:
     row = c.execute(
         "select profile,cash,expected,reserve,consent from workers where id=%s", (w,)
     ).fetchone()
-    profile = row.pop("profile")
+    from .identity import unseal
+
+    profile = unseal(row.pop("profile"))
     profile["sources"] = [
         s["name"]
         for s in c.execute(
