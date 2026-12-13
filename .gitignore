@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+.env*
+*.log
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.expo/
+dist/
+*.pyc
+.pg/
+android-export/
