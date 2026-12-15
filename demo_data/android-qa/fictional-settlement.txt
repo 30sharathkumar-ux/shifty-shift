@@ -1,0 +1,9 @@
+Delivery platform statement
+Earned date: 2026-12-10
+Base earnings: INR 1000.00
+Incentives: INR 75.00
+Bonuses: INR 20.00
+Tips: INR 12.50
+Deductions: INR 35.00
+Expected payout: INR 1072.50
+Expected payout date: 2026-12-17

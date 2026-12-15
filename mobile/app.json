@@ -1,1 +1,32 @@
-{"expo":{"name":"ShiftShield","slug":"shiftshield","version":"1.0.0","android":{"package":"in.shiftshield.demo"},"plugins":["expo-secure-store","expo-document-picker","expo-speech-recognition"]}}
+{
+  "expo": {
+    "name": "ShiftShield",
+    "slug": "shiftshield",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/shiftshield-launcher.png",
+    "splash": {
+      "image": "./assets/shiftshield-mark.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#081D3F"
+    },
+    "android": {
+      "package": "com.shiftshield.app",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/shiftshield-mark.png",
+        "backgroundColor": "#081D3F"
+      },
+      "blockedPermissions": [
+        "android.permission.READ_SMS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.SEND_SMS",
+        "android.permission.WRITE_SMS",
+        "android.permission.RECEIVE_MMS",
+        "android.permission.RECEIVE_WAP_PUSH"
+      ]
+    },
+    "plugins": ["./plugins/withAndroidUsbDevelopment"]
+  }
+}

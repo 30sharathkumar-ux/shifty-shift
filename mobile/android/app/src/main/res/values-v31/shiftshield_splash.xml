@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.App.SplashScreen" parent="AppTheme">
+        <item name="android:windowSplashScreenBackground">#081D3F</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/shiftshield_splash_mark</item>
+        <item name="android:windowBackground">@drawable/shiftshield_splash_window</item>
+    </style>
+</resources>

@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "pairs": 1900,
+  "counts": {
+    "exact": 100,
+    "true_pairs": 500,
+    "automatically_correct": 100,
+    "false_merges": 0,
+    "true_pairs_linkable": 400,
+    "review": 400,
+    "blocked": 900,
+    "collision": 500
+  },
+  "templates": {
+    "same deposit": {
+      "same_event": true,
+      "outcomes": {
+        "exact": 100
+      }
+    },
+    "late alert": {
+      "same_event": true,
+      "outcomes": {
+        "review": 100
+      }
+    },
+    "hidden identifiers": {
+      "same_event": true,
+      "outcomes": {
+        "review": 100
+      }
+    },
+    "independent equal payout": {
+      "same_event": false,
+      "outcomes": {
+        "blocked": 100
+      }
+    },
+    "another account, same mask": {
+      "same_event": false,
+      "outcomes": {
+        "blocked": 100
+      }
+    },
+    "reused reference another amount": {
+      "same_event": false,
+      "outcomes": {
+        "collision": 100
+      }
+    },
+    "reused reference another day": {
+      "same_event": false,
+      "outcomes": {
+        "collision": 100
+      }
+    },
+    "unrelated same day": {
+      "same_event": false,
+      "outcomes": {
+        "review": 100
+      }
+    },
+    "different named platform": {
+      "same_event": false,
+      "outcomes": {
+        "collision": 100
+      }
+    },
+    "ordinary income": {
+      "same_event": false,
+      "outcomes": {
+        "collision": 100
+      }
+    },
+    "refund": {
+      "same_event": false,
+      "outcomes": {
+        "blocked": 100
+      }
+    },
+    "reversal": {
+      "same_event": false,
+      "outcomes": {
+        "blocked": 100
+      }
+    },
+    "transfer": {
+      "same_event": false,
+      "outcomes": {
+        "blocked": 100
+      }
+    },
+    "loan_proceeds": {
+      "same_event": false,
+      "outcomes": {
+        "blocked": 100
+      }
+    },
+    "earning": {
+      "same_event": false,
+      "outcomes": {
+        "blocked": 100
+      }
+    },
+    "CSV without reference": {
+      "same_event": true,
+      "outcomes": {
+        "review": 100
+      }
+    },
+    "different deductions": {
+      "same_event": false,
+      "outcomes": {
+        "collision": 100
+      }
+    },
+    "different earning source": {
+      "same_event": false,
+      "outcomes": {
+        "blocked": 100
+      }
+    },
+    "late missing reference": {
+      "same_event": true,
+      "outcomes": {
+        "blocked": 100
+      }
+    }
+  },
+  "automatic_precision": 1.0,
+  "automatic_recall": 0.2,
+  "review_inclusive_recall": 0.8,
+  "median_ms_per_batch": 24.497
+}

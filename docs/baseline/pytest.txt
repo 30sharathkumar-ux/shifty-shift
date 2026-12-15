@@ -1,0 +1,60 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- <backend>\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <backend>
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, langsmith-0.16.12
+collecting ... collected 43 items
+
+tests/test_financial_engine.py::test_multi_source_net_earnings_and_expense_separation PASSED [  2%]
+tests/test_financial_engine.py::test_decimal_precision_without_float_drift PASSED [  4%]
+tests/test_financial_engine.py::test_empty_records_warning PASSED        [  6%]
+tests/test_financial_engine.py::test_currency_mismatch_raises_error PASSED [  9%]
+tests/test_financial_engine.py::test_negative_amount_raises_error PASSED [ 11%]
+tests/test_financial_engine.py::test_safe_to_spend_matches_blueprint_example_and_filters_items PASSED [ 13%]
+tests/test_financial_engine.py::test_safe_to_spend_shortfall_and_missing_obligations_warning PASSED [ 16%]
+tests/test_financial_engine.py::test_cash_flow_estimate_closing_funds PASSED [ 18%]
+tests/test_ledgers_and_access.py::test_worker_onboarding_and_duplicate_rejection PASSED [ 20%]
+tests/test_ledgers_and_access.py::test_multi_source_ledger_provenance_and_deduplication PASSED [ 23%]
+tests/test_ledgers_and_access.py::test_strict_access_control_between_workers PASSED [ 25%]
+tests/test_phase10_voice_audio.py::test_voice_audio_validation_and_unconfigured_503 PASSED [ 27%]
+tests/test_phase10_voice_audio.py::test_voice_audio_sarvam_configured_routes_through_confirmation_copilot PASSED [ 30%]
+tests/test_phase10_voice_audio.py::test_voice_audio_empty_transcript_returns_friendly_retry PASSED [ 32%]
+tests/test_phase11_voice_first_controls.py::test_voice_actions_navigation_confirm_and_proposals PASSED [ 34%]
+tests/test_phase11_voice_first_controls.py::test_voice_daily_briefing_digital_twin_scam_check_and_hinglish_logging PASSED [ 37%]
+tests/test_phase12_trust_grievance_and_bfsi.py::test_bfsi_bundle_and_grievance_lifecycle_with_isolation PASSED [ 39%]
+tests/test_phase12_trust_grievance_and_bfsi.py::test_voice_copilot_bfsi_bundle_and_grievance_staging PASSED [ 41%]
+tests/test_phase2_csv_and_planning.py::test_csv_import_preview_deduplication_and_reimport PASSED [ 44%]
+tests/test_phase2_csv_and_planning.py::test_csv_file_upload_validation_and_access_control PASSED [ 46%]
+tests/test_phase2_csv_and_planning.py::test_obligations_edit_cash_flow_and_safe_to_spend_api PASSED [ 48%]
+tests/test_phase3_intelligence.py::test_income_shock_insufficient_data_produces_no_alert PASSED [ 51%]
+tests/test_phase3_intelligence.py::test_income_shock_stable_and_drop_cases PASSED [ 53%]
+tests/test_phase3_intelligence.py::test_what_if_blueprint_example_and_shortfall_modifiers PASSED [ 55%]
+tests/test_phase3_intelligence.py::test_phase3_api_demo_profiles_alerts_and_scenarios PASSED [ 58%]
+tests/test_phase4_copilot_and_voice.py::test_copilot_record_entry_requires_confirmation_and_persists_on_confirm PASSED [ 60%]
+tests/test_phase4_copilot_and_voice.py::test_copilot_kannada_voice_utterance_and_deterministic_tools PASSED [ 62%]
+tests/test_phase4_copilot_and_voice.py::test_copilot_safety_guardrail_and_source_isolation PASSED [ 65%]
+tests/test_phase5_safety_and_paytm.py::test_scamshield_flags_indicators_and_never_guarantees_benign_safe PASSED [ 67%]
+tests/test_phase5_safety_and_paytm.py::test_scamshield_consent_revocation_and_access_control PASSED [ 69%]
+tests/test_phase5_safety_and_paytm.py::test_paytm_sandbox_payout_adapter_states_and_isolation PASSED [ 72%]
+tests/test_phase6_demo_walkthrough.py::test_full_section_17_demo_walkthrough_end_to_end PASSED [ 74%]
+tests/test_phase7_trends_and_prefs.py::test_weekly_pattern_note_separates_weekday_and_weekend_averages PASSED [ 76%]
+tests/test_phase7_trends_and_prefs.py::test_trends_preferences_and_dismiss_persistence PASSED [ 79%]
+tests/test_phase7_trends_and_prefs.py::test_export_financial_summary_contains_provenance_and_csv PASSED [ 81%]
+tests/test_phase8_digital_twin_and_briefing.py::test_exponential_smoothing_income_band_and_backtest PASSED [ 83%]
+tests/test_phase8_digital_twin_and_briefing.py::test_digital_twin_30_day_timeline_with_shocks_and_obligations PASSED [ 86%]
+tests/test_phase8_digital_twin_and_briefing.py::test_digital_twin_and_proactive_daily_briefing_api PASSED [ 88%]
+tests/test_phase9_extraction_and_llm.py::test_receipt_and_earnings_screenshot_extraction_with_confidence PASSED [ 90%]
+tests/test_phase9_extraction_and_llm.py::test_raw_image_upload_without_vision_key_returns_honest_503_and_rejects_bad_types PASSED [ 93%]
+tests/test_phase9_extraction_and_llm.py::test_llm_adapter_falls_back_cleanly_when_unconfigured PASSED [ 95%]
+tests/test_seed_profiles.py::test_seed_synthetic_profiles_is_idempotent PASSED [ 97%]
+tests/test_seed_profiles.py::test_alembic_initial_migration_applies_cleanly PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_phase2_csv_and_planning.py::test_csv_import_preview_deduplication_and_reimport
+  <backend>\.venv\Lib\site-packages\fastapi\telemetry\_api.py:251: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    return function(**arguments)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 43 passed, 1 warning in 12.17s ========================

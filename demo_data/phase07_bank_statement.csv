@@ -1,0 +1,8 @@
+Account: DEMO-INDIA-SAVINGS ****4455
+Opening balance: 1000.05
+Transaction Date,Value Date,Narration,Reference,Debit,Credit,Balance,Available Balance
+10/12/2026,11/12/2026,Delivery fuel,WORK01,49.95,,950.10,940.10
+11/12/2026,11/12/2026,QuickBite delivery payout,PAY01,,850.25,1800.35,1780.35
+12/12/2026,12/12/2026,Store refund,REF01,,49.95,1850.30,1850.30
+12/12/2026,12/12/2026,Groceries,EXP01,49.95,,1800.35,1800.35
+Closing balance: 1800.35

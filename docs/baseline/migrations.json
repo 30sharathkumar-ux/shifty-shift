@@ -1,0 +1,27 @@
+{
+  "sqlite_version": "3.53.1",
+  "history": [
+    "0001_initial",
+    "0002_worker_prefs"
+  ],
+  "heads": [
+    "0002_worker_prefs"
+  ],
+  "applied": [
+    "0002_worker_prefs"
+  ],
+  "tables": [
+    "alembic_version",
+    "audit_events",
+    "consent_records",
+    "earnings",
+    "expenses",
+    "financial_alerts",
+    "income_sources",
+    "obligations",
+    "savings_goals",
+    "scenario_runs",
+    "worker_categories",
+    "workers"
+  ]
+}

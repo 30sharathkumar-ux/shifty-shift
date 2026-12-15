@@ -1,0 +1,4 @@
+<resources>
+  <string name="app_name">ShiftShield</string>
+  <string name="share_into_scheme" translatable="false">shiftshield</string>
+</resources>

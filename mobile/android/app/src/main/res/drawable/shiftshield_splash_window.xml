@@ -1,0 +1,5 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="#081D3F" />
+    <item android:drawable="@drawable/shiftshield_splash_mark" android:gravity="center"
+        android:width="96dp" android:height="96dp" />
+</layer-list>

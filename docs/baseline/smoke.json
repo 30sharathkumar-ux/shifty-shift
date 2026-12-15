@@ -1,0 +1,120 @@
+{
+  "profile": "demo-ravi",
+  "startup": [
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/profiles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sources",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/earnings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/expenses",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/obligations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reserves",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/summary/net-earnings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/integrations/paytm/sample-incentives",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/income-shock/analyze",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/audit/events",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/consent",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/summary/trends",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/briefing/daily",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/trust/grievances",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/trust/bfsi-bundle",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/summary/safe-to-spend",
+      "status": 200
+    }
+  ],
+  "transcript_probes": {
+    "path": "/api/v1/voice/utterance",
+    "method": "POST",
+    "cases": [
+      {
+        "input": {
+          "transcript_text": "What if I earn 35% less next week?",
+          "language_hint": "en",
+          "available_cash": "7574.00"
+        },
+        "status": 500
+      },
+      {
+        "input": {
+          "transcript_text": "What if I earn 35% less next week?",
+          "language_hint": "en",
+          "available_cash": "7574.00",
+          "expected_income": "3000.00"
+        },
+        "status": 200,
+        "intent": "what_if_scenario",
+        "provider": "deterministic_fallback"
+      },
+      {
+        "input": {
+          "transcript_text": "Show my net earnings",
+          "language_hint": "en",
+          "available_cash": "7574.00"
+        },
+        "status": 200,
+        "intent": "income_summary",
+        "provider": "deterministic_fallback"
+      }
+    ]
+  }
+}

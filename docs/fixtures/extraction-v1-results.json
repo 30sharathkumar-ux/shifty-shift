@@ -1,0 +1,851 @@
+{
+  "dataset_sha256": "77559b6be890dae87e8c7be9f0ad99a2e922baec8e1d20a7fa72b673f937f908",
+  "deterministic": {
+    "n": 54,
+    "fields": {
+      "classification": {
+        "matches": 35,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 0.8537,
+        "recall": 0.8537,
+        "accuracy": 0.8537
+      },
+      "amount": {
+        "matches": 41,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "currency": {
+        "matches": 41,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "direction": {
+        "matches": 41,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "date": {
+        "matches": 41,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "status": {
+        "matches": 35,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 0.8537,
+        "recall": 0.8537,
+        "accuracy": 0.8537
+      },
+      "reference": {
+        "matches": 29,
+        "predicted": 29,
+        "gold": 29,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "platform": {
+        "matches": 2,
+        "predicted": 2,
+        "gold": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "counterparty": {
+        "matches": 2,
+        "predicted": 2,
+        "gold": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "base": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "incentives": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "bonuses": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "tips": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "deductions": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "expected_payout": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      }
+    },
+    "confusion_actual_to_predicted": {
+      "gig_payout": {
+        "gig_payout": 3
+      },
+      "other_income": {
+        "other_income": 1,
+        "unknown": 2
+      },
+      "work_expense": {
+        "work_expense": 4,
+        "unknown": 1
+      },
+      "personal_expense": {
+        "personal_expense": 3,
+        "unknown": 2
+      },
+      "refund": {
+        "refund": 2
+      },
+      "reversal": {
+        "reversal": 1
+      },
+      "internal_transfer": {
+        "internal_transfer": 1
+      },
+      "loan_proceeds": {
+        "loan_proceeds": 1
+      },
+      "loan_repayment": {
+        "loan_repayment": 1
+      },
+      "insurance_premium": {
+        "insurance_premium": 1
+      },
+      "savings_transfer": {
+        "savings_transfer": 1,
+        "unknown": 1
+      },
+      "pending_settlement": {
+        "pending_settlement": 1
+      },
+      "failed": {
+        "failed": 1
+      },
+      "pending": {
+        "pending": 1
+      },
+      "unknown": {
+        "unknown": 6
+      },
+      "reject": {
+        "reject": 13
+      },
+      "movement": {
+        "movement": 4
+      },
+      "gig_earnings": {
+        "gig_earnings": 3
+      }
+    },
+    "labels": {
+      "failed": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "gig_earnings": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "gig_payout": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "insurance_premium": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "internal_transfer": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "loan_proceeds": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "loan_repayment": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "movement": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "other_income": {
+        "precision": 1.0,
+        "recall": 0.3333,
+        "f1": 0.5
+      },
+      "pending": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "pending_settlement": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "personal_expense": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75
+      },
+      "refund": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "reject": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "reversal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "savings_transfer": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667
+      },
+      "unknown": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667
+      },
+      "work_expense": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889
+      }
+    },
+    "macro_f1_excluding_reject": 0.9101,
+    "accept_reject_accuracy": 1.0,
+    "bands": {
+      "supported": {
+        "n": 15,
+        "label_correct": 15
+      },
+      "abstain": {
+        "n": 15,
+        "label_correct": 9
+      },
+      "rejected": {
+        "n": 13,
+        "label_correct": 13
+      },
+      "review": {
+        "n": 11,
+        "label_correct": 11
+      }
+    },
+    "sources": {
+      "bank": {
+        "n": 30,
+        "label_correct": 24,
+        "rejection_correct": 30,
+        "amount_correct": 26,
+        "direction_correct": 26,
+        "valid": 26
+      },
+      "sms": {
+        "n": 6,
+        "label_correct": 6,
+        "rejection_correct": 6,
+        "amount_correct": 4,
+        "direction_correct": 4,
+        "valid": 4
+      },
+      "gmail": {
+        "n": 3,
+        "label_correct": 3,
+        "rejection_correct": 3,
+        "amount_correct": 2,
+        "direction_correct": 2,
+        "valid": 2
+      },
+      "message": {
+        "n": 3,
+        "label_correct": 3,
+        "rejection_correct": 3,
+        "amount_correct": 2,
+        "direction_correct": 2,
+        "valid": 2
+      },
+      "csv": {
+        "n": 2,
+        "label_correct": 2,
+        "rejection_correct": 2,
+        "amount_correct": 1,
+        "direction_correct": 1,
+        "valid": 1
+      },
+      "receipt": {
+        "n": 6,
+        "label_correct": 6,
+        "rejection_correct": 6,
+        "amount_correct": 3,
+        "direction_correct": 3,
+        "valid": 3
+      },
+      "settlement": {
+        "n": 2,
+        "label_correct": 2,
+        "rejection_correct": 2,
+        "amount_correct": 1,
+        "direction_correct": 1,
+        "valid": 1
+      },
+      "aa_fixture": {
+        "n": 2,
+        "label_correct": 2,
+        "rejection_correct": 2,
+        "amount_correct": 2,
+        "direction_correct": 2,
+        "valid": 2
+      }
+    },
+    "failures": [
+      [
+        "bank-18",
+        "work_expense",
+        "unknown",
+        [
+          "classification",
+          "status"
+        ]
+      ],
+      [
+        "bank-19",
+        "personal_expense",
+        "unknown",
+        [
+          "classification",
+          "status"
+        ]
+      ],
+      [
+        "bank-20",
+        "other_income",
+        "unknown",
+        [
+          "classification",
+          "status"
+        ]
+      ],
+      [
+        "bank-22",
+        "savings_transfer",
+        "unknown",
+        [
+          "classification",
+          "status"
+        ]
+      ],
+      [
+        "bank-25",
+        "other_income",
+        "unknown",
+        [
+          "classification",
+          "status"
+        ]
+      ],
+      [
+        "bank-26",
+        "personal_expense",
+        "unknown",
+        [
+          "classification",
+          "status"
+        ]
+      ]
+    ],
+    "latency_ms": {
+      "median": 0.1385,
+      "p95": 1.4541
+    },
+    "model_calls": 0,
+    "estimated_prompt_and_response_tokens": 0
+  },
+  "hybrid_mock": {
+    "n": 54,
+    "fields": {
+      "classification": {
+        "matches": 39,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 0.9512,
+        "recall": 0.9512,
+        "accuracy": 0.9512
+      },
+      "amount": {
+        "matches": 41,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "currency": {
+        "matches": 41,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "direction": {
+        "matches": 41,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "date": {
+        "matches": 41,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "status": {
+        "matches": 35,
+        "predicted": 41,
+        "gold": 41,
+        "precision": 0.8537,
+        "recall": 0.8537,
+        "accuracy": 0.8537
+      },
+      "reference": {
+        "matches": 29,
+        "predicted": 29,
+        "gold": 29,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "platform": {
+        "matches": 2,
+        "predicted": 2,
+        "gold": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "counterparty": {
+        "matches": 2,
+        "predicted": 2,
+        "gold": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "base": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "incentives": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "bonuses": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "tips": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "deductions": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      },
+      "expected_payout": {
+        "matches": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "accuracy": 1.0
+      }
+    },
+    "confusion_actual_to_predicted": {
+      "gig_payout": {
+        "gig_payout": 3
+      },
+      "other_income": {
+        "other_income": 2,
+        "unknown": 1
+      },
+      "work_expense": {
+        "work_expense": 5
+      },
+      "personal_expense": {
+        "personal_expense": 4,
+        "work_expense": 1
+      },
+      "refund": {
+        "refund": 2
+      },
+      "reversal": {
+        "reversal": 1
+      },
+      "internal_transfer": {
+        "internal_transfer": 1
+      },
+      "loan_proceeds": {
+        "loan_proceeds": 1
+      },
+      "loan_repayment": {
+        "loan_repayment": 1
+      },
+      "insurance_premium": {
+        "insurance_premium": 1
+      },
+      "savings_transfer": {
+        "savings_transfer": 2
+      },
+      "pending_settlement": {
+        "pending_settlement": 1
+      },
+      "failed": {
+        "failed": 1
+      },
+      "pending": {
+        "pending": 1
+      },
+      "unknown": {
+        "unknown": 6
+      },
+      "reject": {
+        "reject": 13
+      },
+      "movement": {
+        "movement": 4
+      },
+      "gig_earnings": {
+        "gig_earnings": 3
+      }
+    },
+    "labels": {
+      "failed": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "gig_earnings": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "gig_payout": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "insurance_premium": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "internal_transfer": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "loan_proceeds": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "loan_repayment": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "movement": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "other_income": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8
+      },
+      "pending": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "pending_settlement": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "personal_expense": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889
+      },
+      "refund": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "reject": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "reversal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "savings_transfer": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "unknown": {
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1": 0.9231
+      },
+      "work_expense": {
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091
+      }
+    },
+    "macro_f1_excluding_reject": 0.9718,
+    "accept_reject_accuracy": 1.0,
+    "bands": {
+      "supported": {
+        "n": 15,
+        "label_correct": 15
+      },
+      "abstain": {
+        "n": 10,
+        "label_correct": 9
+      },
+      "suggestion": {
+        "n": 5,
+        "label_correct": 4
+      },
+      "rejected": {
+        "n": 13,
+        "label_correct": 13
+      },
+      "review": {
+        "n": 11,
+        "label_correct": 11
+      }
+    },
+    "sources": {
+      "bank": {
+        "n": 30,
+        "label_correct": 28,
+        "rejection_correct": 30,
+        "amount_correct": 26,
+        "direction_correct": 26,
+        "valid": 26
+      },
+      "sms": {
+        "n": 6,
+        "label_correct": 6,
+        "rejection_correct": 6,
+        "amount_correct": 4,
+        "direction_correct": 4,
+        "valid": 4
+      },
+      "gmail": {
+        "n": 3,
+        "label_correct": 3,
+        "rejection_correct": 3,
+        "amount_correct": 2,
+        "direction_correct": 2,
+        "valid": 2
+      },
+      "message": {
+        "n": 3,
+        "label_correct": 3,
+        "rejection_correct": 3,
+        "amount_correct": 2,
+        "direction_correct": 2,
+        "valid": 2
+      },
+      "csv": {
+        "n": 2,
+        "label_correct": 2,
+        "rejection_correct": 2,
+        "amount_correct": 1,
+        "direction_correct": 1,
+        "valid": 1
+      },
+      "receipt": {
+        "n": 6,
+        "label_correct": 6,
+        "rejection_correct": 6,
+        "amount_correct": 3,
+        "direction_correct": 3,
+        "valid": 3
+      },
+      "settlement": {
+        "n": 2,
+        "label_correct": 2,
+        "rejection_correct": 2,
+        "amount_correct": 1,
+        "direction_correct": 1,
+        "valid": 1
+      },
+      "aa_fixture": {
+        "n": 2,
+        "label_correct": 2,
+        "rejection_correct": 2,
+        "amount_correct": 2,
+        "direction_correct": 2,
+        "valid": 2
+      }
+    },
+    "failures": [
+      [
+        "bank-18",
+        "work_expense",
+        "work_expense",
+        [
+          "status"
+        ]
+      ],
+      [
+        "bank-19",
+        "personal_expense",
+        "personal_expense",
+        [
+          "status"
+        ]
+      ],
+      [
+        "bank-20",
+        "other_income",
+        "other_income",
+        [
+          "status"
+        ]
+      ],
+      [
+        "bank-22",
+        "savings_transfer",
+        "savings_transfer",
+        [
+          "status"
+        ]
+      ],
+      [
+        "bank-25",
+        "other_income",
+        "unknown",
+        [
+          "classification",
+          "status"
+        ]
+      ],
+      [
+        "bank-26",
+        "personal_expense",
+        "work_expense",
+        [
+          "classification",
+          "status"
+        ]
+      ]
+    ],
+    "latency_ms": {
+      "median": 0.139,
+      "p95": 1.4792
+    },
+    "model_calls": 6,
+    "estimated_prompt_and_response_tokens": 683
+  }
+}

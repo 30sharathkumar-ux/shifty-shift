@@ -1,76 +1,201 @@
-# ShiftShield
+<div align="center">
 
-Open the [live scratchpad](http://127.0.0.1:8000/scratchpad.html) while the server is running. Adjust the income drop and extra cost, then run the checks. Keep the tab open through cleanup so the temporary synthetic profile can be deleted.
+# 🛡️ ShiftShield
 
-See [Upgrades and test evidence](UPGRADES.md) for phases 7–15, including model setup, OCR, recovery and automation.
+### **Plan Smart. Work Secure.**
+*A voice-first AI financial copilot for India's gig and daily-wage workforce.*
 
-A local hackathon demo for workers with irregular income. See the [original blueprint](ShiftShield_Product_Blueprint%20%281%29.md), [milestone report](MILESTONES.md) and [presenter guide](demo/REHEARSAL.md).
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Expo & React Native](https://img.shields.io/badge/Frontend-Expo%20%7C%20React%20Native-002E6E?style=flat-square&logo=expo&logoColor=white)](https://expo.dev/)
+[![LangGraph](https://img.shields.io/badge/AI%20Orchestration-LangGraph-1C3C3C?style=flat-square)](https://www.langchain.com/langgraph)
+[![Sarvam AI](https://img.shields.io/badge/Speech-Sarvam%20AI-00BAF2?style=flat-square)](https://www.sarvam.ai/)
+[![CI](https://img.shields.io/badge/Verification-CI-16A34A?style=flat-square)](.github/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](LICENSE)
 
-## Run on Windows
+</div>
 
-The prepared workspace includes installed dependencies and a web export. Start the app from the repository root in PowerShell if the server is stopped.
+---
 
-```powershell
-npm.cmd start
+## Overview
+
+Gig workers across Swiggy, Zomato, Uber, Ola, Rapido, Zepto, Blinkit, and Porter earn across multiple platforms with fluctuating daily payouts, fuel and maintenance costs, and irregular household obligations.
+
+**ShiftShield** brings together a **deterministic Python financial engine**, a **LangGraph AI copilot**, and **hands-free regional speech interaction** (English, Kannada, Hindi, and Malayalam) inside a Paytm-inspired mobile experience — helping workers log shifts by voice, track what they actually keep after costs, anticipate income shocks, simulate financial what-if scenarios, and detect suspicious scam messages.
+
+> **Core Principle:** LLMs handle language understanding and tool orchestration, while **Python `Decimal` math owns 100% of financial calculations** and ledger writes always wait for explicit worker confirmation.
+
+---
+
+## ✨ Key Capabilities
+
+| Pillar | What It Does | Implementation |
+|---|---|---|
+| 🎙️ **100% Voice-First Copilot** | Hands-free VAD audio capture, automatic silence detection, multilingual speech-to-text & native TTS across **English (`en`)**, **Kannada (`kn`)**, **Hindi (`hi`)**, and **Malayalam (`ml`)**, plus zero-typing voice navigation (`"Open my income log"`, `"Open digital twin"`). | [`copilot.py`](backend/app/services/copilot.py), [`voice.py`](backend/app/services/voice.py), [`VoiceCommandDock.tsx`](mobile/src/components/VoiceCommandDock.tsx) |
+| 🧮 **Deterministic Financial Engine** | Computes **Net Work Earnings** (gross minus platform deductions & recorded work costs), **Safe-to-Spend**, and **Cash-Flow** projections using exact `Decimal` arithmetic with explicit provenance tags (`manual`, `imported`, `partner_verified`, `estimated`, `hypothetical`). | [`financial_engine.py`](backend/app/services/financial_engine.py) |
+| 📈 **30-Day Financial Digital Twin** | Interactive 30-day cash-flow timeline with exponential-smoothing income bands, weekday vs. weekend split, obligation due dates, and what-if shock simulations (*fuel hike*, *days off*, *vehicle repair*, *payout delay*). | [`digital_twin.py`](backend/app/services/digital_twin.py), [`scenarios.py`](backend/app/services/scenarios.py) |
+| 🚨 **Income Shock Radar & Briefings** | Detects earnings drops against a worker's baseline and generates proactive daily financial briefings and shortfall alerts via APScheduler. | [`income_shock.py`](backend/app/services/income_shock.py), [`proactive_briefing.py`](backend/app/services/proactive_briefing.py) |
+| 📸 **Receipt & Screenshot Extraction** | Extracts earnings and expense entries from uploaded screenshots/receipts (Vision LLM when configured, deterministic fallback otherwise) and imports `.csv` payout statements with SHA-256 deduplication. | [`document_extractor.py`](backend/app/services/document_extractor.py), [`csv_import.py`](backend/app/services/csv_import.py) |
+| 🛡️ **ScamShield, Grievances & BFSI** | Flags suspicious payment/OTP/kyc scam indicators (never falsely guaranteeing safety), prepares payout-dispute grievance tickets, surfaces micro-insurance/savings readiness bundles, and tracks revocable user consent & audit logs. | [`scamshield.py`](backend/app/services/scamshield.py), [`trust_bundle.py`](backend/app/services/trust_bundle.py), [`audit.py`](backend/app/services/audit.py) |
+| 💳 **Paytm Partner Adapter (Sandbox)** | Pluggable payout & incentive adapter defaulting to `MockPayoutProvider` sandbox state transitions until authorized production credentials exist. | [`paytm.py`](backend/app/integrations/paytm.py) |
+
+---
+
+For the physical Android QA workflow, open the generated `mobile/android` project in Android Studio and use the USB startup scripts. [Android Studio setup](docs/qa/ANDROID_STUDIO_SETUP.md) · [Phone test matrix](docs/qa/FEATURE_TEST_MATRIX.md)
+
+Use **Income → Scan** for selected receipts and delivery settlement statements. [Shared documents and review](docs/SHARED_DOCUMENTS.md)
+
+Open **Plan → GigFinder** to review your recorded historical estimates and compare synthetic offers using expected costs, waiting and switching time. [Phase 14 GigFinder](docs/GIGFINDER.md)
+
+Confirm work sessions and compare your own platform history in **Income → Overview**. [Phase 13 work sessions and historical profitability](docs/PROFITABILITY.md)
+
+Track expected payouts in **Income → Overview → Review settlements** and compare posted receipts against the schedule. [Phase 12 settlements and complaint drafts](docs/SETTLEMENTS.md)
+
+Select a Home activity card to review its contributing transactions, dates and coverage. [Phase 11 earnings and recorded cash](docs/RECORDED_ACTIVITY.md)
+
+Use **Income → Overview → Review ledger evidence** to see posted amounts, redacted source records, trust and audit history. [Phase 10 TrustLedger](docs/TRUST_LEDGER.md)
+
+Use **Income → Inbox → Review matches** to compare notifications, correct a posting or allocate a received payment across earnings. [Phase 09 reconciliation](docs/RECONCILIATION.md) · [Completion report](docs/phases/PHASE_09_REPORT.md)
+
+Use **Show evidence** and **Correct classification** in Inbox to review imported financial fields. [Phase 08 extraction and evaluation](docs/FINANCIAL_EXTRACTION.md) · [Completion report](docs/phases/PHASE_08_REPORT.md)
+
+Use **Income → Inbox** to review fictional bank statements and exercise the offline Account Aggregator simulation. [Bank statements and consent](docs/BANK_AND_AA.md)
+
+## 🏗️ Architecture
+
+```text
+  Mobile / Web App (Expo React Native + TypeScript)
+  ├── Localized UI: English · ಕನ್ನಡ · हिन्दी · മലയാളം
+  ├── VoiceCommandDock (Auto-VAD WAV Recorder + Native TTS Playback)
+  └── Screens: Splash · Onboarding · Home · Income Ledger · Plan (Twin) · Ask AI · Profile
+         │
+         ▼  REST API (/api/v1/*)
+  FastAPI Backend (Python + SQLAlchemy + Alembic)
+  ├── LangGraph Supervisor Copilot (copilot.py)
+  │    ├── Intent & Multilingual Slot Extraction (Sarvam AI STT/TTS + Gemini LLM)
+  │    ├── Confirmation Gate (proposed earnings/expenses staged before DB commit)
+  │    └── Navigation / Language / Profile / Grievance UI Actions
+  ├── Deterministic Financial Core (Decimal arithmetic)
+  │    ├── financial_engine.py · digital_twin.py · income_shock.py · scenarios.py
+  │    └── document_extractor.py · csv_import.py · proactive_briefing.py
+  └── Trust, Safety & Storage
+       ├── scamshield.py · trust_bundle.py · audit.py · paytm.py (mock sandbox)
+       └── PostgreSQL 16 (docker-compose) or SQLite (local zero-setup) + APScheduler
 ```
 
-Open [ShiftShield](http://127.0.0.1:8000) and select **Ravi**. Choose **Test a scenario** and run the default 35% drop. The comparison should show ₹1,300 and ₹250. The [API explorer](http://127.0.0.1:8000/docs) exposes the request and response models.
+---
 
-**Use fictional information only.** Demo signup creates a separate bearer session. The web app stores its token in session storage for the tab. Native builds use SecureStore. Choose **Profile → Delete demo profile → Confirm** before closing the tab to remove the account and its data. Closing a tab can leave inaccessible synthetic rows in the local database. Each sample selection creates a fresh copy relative to today's date in India.
+## 📂 Repository Structure
 
-### Fresh installation
+```text
+ShiftShield/
+├── .github/workflows/ci.yml        # GitHub Actions CI (Alembic + Pytest + TypeCheck + Expo Web)
+├── backend/
+│   ├── alembic/                    # Database migrations (0001_initial_schema, 0002_worker_preferences)
+│   ├── app/
+│   │   ├── api/routes/             # 19 FastAPI route modules (/voice, /copilot, /summary, /digital-twin, ...)
+│   │   ├── core/                   # Settings, SQLAlchemy engine/sessions, bearer auth
+│   │   ├── integrations/           # Paytm sandbox payout adapter
+│   │   ├── models/                 # Relational tables for workers, ledgers, alerts, consent, audit
+│   │   ├── schemas/                # Strict Pydantic request/response contracts
+│   │   └── services/               # LangGraph copilot, Decimal engine, Digital Twin, Voice, ScamShield
+│   ├── tests/                      # Financial, access, migration and connector checks
+│   └── requirements.txt
+├── mobile/
+│   ├── assets/                     # Gig worker hero illustrations & avatar assets
+│   ├── src/
+│   │   ├── api/client.ts           # Typed backend client + voice audio upload helpers
+│   │   ├── components/             # VoiceCommandDock, MotionPrimitives, PaytmBrandLogo, QuickPrimitives
+│   │   ├── i18n/translations.ts    # Full app localization (en, kn, hi, ml)
+│   │   ├── screens/                # Splash, Onboarding, Home, IncomeLedger, Plan, AskAi, Profile
+│   │   └── utils/wavRecorder.ts    # Client-side WAV audio & Voice Activity Detection (VAD)
+│   ├── App.tsx
+│   └── package.json
+├── demo_data/                      # Sample Swiggy/QuickBite CSV payout statement
+├── docs/                           # Demo script & pitch documentation
+├── docker-compose.yml              # Optional PostgreSQL 16 (port 5435) & Redis (port 6382)
+└── ShiftShield_Product_Blueprint.md
+```
 
-Tested with Python 3.11, Node 24, npm 11 and Edge on Windows x64. Install from the lockfiles in a clean checkout.
+---
+
+## 🚀 Quick Start (Local Development)
+
+### Prerequisites
+- **Python 3.12+**
+- **Node.js 22.24.0** with npm 10.9.4 is the baseline. Run `nvm use` inside `mobile` with a compatible version manager. CI also checks Node 24.13.0. Supported ranges are in [package.json](mobile/package.json).
+- *(Optional)* **Docker** for PostgreSQL + Redis (`docker compose up -d`)
+
+### 1. Environment Configuration
+Copy [`.env.example`](.env.example) to `backend/.env` if you want to enable optional AI & speech keys or PostgreSQL:
 
 ```powershell
+Copy-Item .env.example backend\.env
+```
+
+Without external API keys, the backend runs out of the box with local SQLite (`shiftshield_dev.db`), deterministic financial/copilot fallback, and seeded demo worker profiles (`demo-ravi`, `demo-meera`, `demo-arjun`).
+
+To enable **Gemini** and **Sarvam AI** voice STT/TTS, set inside `backend/.env`:
+```env
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your_gemini_api_key
+SPEECH_PROVIDER=sarvam
+SARVAM_API_KEY=your_sarvam_api_key
+```
+
+### 2. Start the Backend API
+
+```powershell
+cd backend
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-npm.cmd ci
-npm.cmd --prefix mobile ci
-npm.cmd run build
-npm.cmd start
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8002 --reload
 ```
 
-The launcher starts PostgreSQL on loopback port 55439 when needed, applies the numbered schema migrations and serves the exported app and API together on port 8000. A fresh database can take a minute to initialise. The password and cluster live under `%LOCALAPPDATA%\ShiftShieldDemo` outside this repository. Avoid sharing that directory. To use a separate disposable PostgreSQL database, set `DATABASE_URL` and a stable Fernet `SHIFT_PROFILE_KEY` in the backend process before launch. It must allow schema creation. The tests use the same database with fresh demo accounts and clean up their own profiles.
+Interactive API docs will be available at **http://127.0.0.1:8002/docs**.
 
-Ctrl+C stops the foreground API. The local database runs separately. After the API stops, the bundled PostgreSQL utility can shut down this project's cluster without erasing it.
+### 3. Start the Mobile / Web App
 
 ```powershell
-& ".\node_modules\@embedded-postgres\windows-x64\native\bin\pg_ctl.exe" stop -D "$env:LOCALAPPDATA\ShiftShieldDemo\pg17" -m fast
+cd mobile
+npm ci
+npm run web
 ```
 
-### Development and tests
+*(Or run `npx expo start` to scan the QR code in Expo Go on Android/iOS, making sure `EXPO_PUBLIC_API_BASE_URL` points to your machine's LAN IP.)*
 
-Run these in another terminal after startup. Edge tests run headlessly against the loopback app. The paced test takes roughly five minutes.
+---
+
+## 🧪 Running Verification & CI Checks
+
+All automated checks match [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
 
 ```powershell
-npm.cmd test
-.\.venv\Scripts\ruff.exe check backend tests
-npm.cmd --prefix mobile run check
-npm.cmd run e2e
-npm.cmd --prefix mobile run speech
-npm.cmd --prefix mobile run upgrades
-npm.cmd run rehearse
+# Backend Alembic migration check + Pytest suite
+cd backend
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\python.exe -m pytest -v -W error
+
+# Mobile TypeScript check + Expo web production export
+cd ..\mobile
+npm test
+npm run typecheck
+npx expo export --platform web
 ```
 
-For web changes, run `npm.cmd run build` before restarting. Export replaces the served folder and can briefly return 404 during a rebuild. For hot reload run `npm.cmd --prefix mobile start -- --web` on port 8081 alongside FastAPI. Android bundle export uses `npm.cmd run android`. It produces a JavaScript/Hermes bundle under `mobile/android-export`. An installable APK requires a native build. Expo development uses `10.0.2.2:8000` for the Android emulator. The optional public variable `EXPO_PUBLIC_API_URL` changes the client API origin. Keep keys out of public variables.
+---
 
-## Data and calculations
+See the [Phase 05.1 verification report](docs/phases/PHASE_05_1_REPORT.md) for the disposable PostgreSQL test setup and [known issues](docs/KNOWN_ISSUES.md) for remaining limits.
 
-- Each record carries an INR amount, date, origin and unverified status. Source and reference identify a payout when available. Earnings use work date. The optional payout date stays separate.
-- Gross adds base earnings, bonuses and tips across sources over seven days ending today. Net subtracts platform deductions and recorded work expenses. Household spending stays separate. Enter a fee once. If a source supplies an amount after deductions, leave those deductions blank and treat the recorded gross as incomplete.
-- The plan covers today through six days ahead. Available cash is a manually reconciled balance after historical costs. Ledger entries do not automatically change that balance. Refresh cash and expected receipts when conditions change. All listed bills due in the window count as essential. Monthly bills use the last valid day of a shorter month. Overdue bills outside the window require manual reconciliation.
-- Closing funds equal cash plus estimated inflows less upcoming essentials. Subtracting the chosen reserve yields estimated discretionary funds. Negative results indicate a possible shortfall. Missing cash or income stays unknown. The estimate cannot establish whether a payment will arrive before rent falls due.
-- Radar compares gross daily averages from the last seven calendar days and the prior fourteen. All 21 days must contain income and the earlier total must be positive. The default threshold is a 25% drop. Set backend `DROP_THRESHOLD` to a positive integer percentage before launch to change it. The metric describes recorded history only.
-- The simulator scales expected earnings by the remaining percentage and working days out of seven, then subtracts fixed losses and receipts delayed beyond the window. Income floors at zero. Extra expenses enter once per simulation. Scenarios and alerts are calculated on request and never booked as earnings.
-- LangGraph routes one supported question at a time to read-only Python logic. Replies use English, Kannada or Hindi templates. Microphone and playback use supported browsers or a custom native build. Browser speech recognition may involve a browser provider. Use text for an offline walkthrough.
+## 🔒 Security & Honest Boundaries
 
-### CSV example
+- **Financial Precision:** All net earnings, safe-to-spend, and timeline math run in deterministic Python `Decimal` code — never LLM-estimated arithmetic.
+- **Explicit Confirmation:** Voice-extracted earnings and expenses are staged as proposals (`requires_confirmation: true`) and only persisted when confirmed by the user.
+- **Sandbox Integrations:** Paytm payout flows default to `PAYOUT_PROVIDER_MODE=mock` (`MockPayoutProvider`) until authorized partner credentials are configured.
+- **ScamShield Disclaimer:** Risk analysis highlights suspicious indicators (`low` / `medium` / `high` signals) and never guarantees any unflagged message is safe.
 
-Choose **Profile → Allow CSV access**, confirm, then open **Income**. Select [shifts.csv](demo/shifts.csv) with Ravi's sources, or paste CSV text. Preview the entries and confirm. Sample dates are fixed, so historical rows may appear only in All records. Revocation blocks subsequent previews and imports while keeping existing entries.
+---
 
-Required headers are `day,source,amount`. Optional headers are `label,tips,bonus,deduction,reference,currency,payout`. Use ISO dates, exact existing source names, positive INR base amounts and up to two decimal places. Limit the file to 100,000 UTF-8 bytes and 250 rows. The server validates the batch and rolls back previews. A reference is unique per worker and source. Without one, the importer compares normalised row hashes. Supply distinct references when two legitimate shifts have identical fields. A manual entry without a reference cannot be reconciled reliably against a CSV.
+## 📄 License
 
-## Scope
-
-This standalone demo uses synthetic records, plaintext loopback HTTP and a local database. It has no production identity recovery, managed encryption at rest, live bank or gig-platform connections, bundled hosted model credentials, real payment provider, or deployment hardening. Mock incentive events write only to the event history. No payment instruction leaves the app. The user-facing scan explains text indicators and cannot establish message authenticity. See the milestone report for remaining validation.
+Licensed under the [Apache License 2.0](LICENSE).
