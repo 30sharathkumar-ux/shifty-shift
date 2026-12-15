@@ -2,6 +2,8 @@
 
 Start with the [setup guide](README.md). On an older checkout, install both npm lockfiles and the updated Python requirements, rebuild the web export and restart the API. The API applies migrations 002–004 automatically. Keep this demo on loopback with fictional data.
 
+This guide describes the original demo at commit `e23cd26`. Its browser smoke scripts and Dockerfile target that version of the UI. The current [legacy API job](.github/workflows/check.yml) still lints the original API and runs its PostgreSQL tests. The [main CI workflow](.github/workflows/ci.yml) verifies the canonical API and current Expo app, including web and Android JavaScript exports.
+
 ## Quick tour
 
 1. Select Ravi. Home shows a forecast and its historical error separately from available cash.
@@ -22,7 +24,7 @@ Start with the [setup guide](README.md). On an older checkout, install both npm 
 | 11 | `backend/timeline.py`, `mobile/Timeline.tsx` | Checked the 30 points, delayed receipts, days off, one-time costs and missing inputs. Day one includes today. Each successive seven-day block assumes the same estimate. A gap means falling below the reserve. |
 | 12 | `backend/forecast.py`, `mobile/Dashboard.tsx` | A simple exponential smoother uses three to eight complete weeks of gross income. Each held-out week uses only previous weeks. Ravi's single held-out error is ₹2,450 and the next estimate is ₹5,775. The displayed spread uses the largest observed error. It cannot establish statistical coverage. |
 | 13 | `backend/identity.py`, `db.py`, `003.sql`, `mobile/Identity.tsx`, `Dockerfile` | Single-use recovery, replacement, expiry on logout, isolation and sealed new profiles were tested. No hosted identity service or public deployment. Docker was unavailable locally. |
-| 14 | `.github/workflows/check.yml`, `mobile/upgrades.mjs` | Push, pull request and manual workflow triggers run lint, PostgreSQL tests, web and Android exports, browser checks and an image build. Local checks used Edge. Remote CI uses Chromium. No automatic publication. |
+| 14 | `.github/workflows/check.yml`, `mobile/upgrades.mjs` | The original workflow defined lint, PostgreSQL tests, web and Android exports, Chromium browser checks and an image build. The matching demo can be checked out at `e23cd26`. |
 | 15 | `backend/feed.py`, `004.sql`, `mobile/Feed.tsx` | Synthetic provider only. Tested explicit permission, preview revision binding, revocation, duplicate import and a ₹410 net increment. The earlier mock incentive remains separate. No live account access or payment credentials. |
 
 ## Operational settings

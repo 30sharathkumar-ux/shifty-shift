@@ -17,9 +17,11 @@ venv/
 *.sqlite3
 
 # Node / React Native / Expo
+/node_modules/
 mobile/node_modules/
 mobile/.expo/
 mobile/dist/
+mobile/android-export/
 mobile/web-build/
 mobile/android/.gradle/
 mobile/android/.kotlin/
