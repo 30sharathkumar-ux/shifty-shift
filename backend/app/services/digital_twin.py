@@ -17,6 +17,11 @@ from app.services.financial_engine import (
     FinancialCalculationError,
     quantize_money,
 )
+from app.services.forecasting import (
+    ForecastEarningPoint,
+    PendingSettlementPoint,
+    generate_forecast,
+)
 
 
 @dataclass(frozen=True)
@@ -177,6 +182,8 @@ def simulate_digital_twin(
     earnings: list[TwinEarningPoint],
     expenses: list[TwinExpensePoint],
     obligations: list[DetailedObligationInput],
+    pending_settlements: list[PendingSettlementPoint] | None = None,
+    protection_reserve_available: Decimal = Decimal("0.00"),
     as_of_date: date | None = None,
 ) -> DigitalTwinResponse:
     """Project a deterministic 30-day (or N-day) Personal Financial Digital Twin timeline."""
@@ -191,6 +198,25 @@ def simulate_digital_twin(
         currency=expected_currency,
     )
 
+    fc_summary = generate_forecast(
+        worker_id=worker_id,
+        is_synthetic=True,
+        horizon_days=request.horizon_days,
+        currency=expected_currency,
+        earnings=[
+            ForecastEarningPoint(
+                earned_date=e.earned_date,
+                net_of_deductions=e.net_of_deductions,
+                currency=e.currency,
+            )
+            for e in earnings
+        ],
+        expenses=[],
+        pending_settlements=pending_settlements or [],
+        obligations=obligations,
+        as_of_date=start,
+    )
+
     # Index scheduled obligations inside horizon
     ob_by_date: dict[date, list[DetailedObligationInput]] = defaultdict(list)
     for ob in obligations:
@@ -201,16 +227,31 @@ def simulate_digital_twin(
         if ob.status in {"upcoming", "overdue"}:
             ob_by_date[ob.due_date].append(ob)
 
+    # Index pending settlements inside horizon (shifted by payout_delay_days when active)
+    settlement_by_date: dict[date, Decimal] = defaultdict(lambda: Decimal("0.00"))
+    if request.include_pending_settlements and pending_settlements:
+        for s in pending_settlements:
+            if s.currency.strip().upper() != expected_currency:
+                raise FinancialCalculationError(
+                    f"Currency mismatch in settlements: expected {expected_currency}, found {s.currency}"
+                )
+            if s.remaining_expected > Decimal("0.00"):
+                effective_due = s.due_date + timedelta(days=request.payout_delay_days)
+                settlement_by_date[effective_due] += s.remaining_expected
+
     fuel_multiplier = Decimal("1.00") + (request.fuel_cost_change_pct / Decimal("100.00"))
     adjusted_fuel_daily = quantize_money(max(Decimal("0.00"), daily_fuel_base * fuel_multiplier))
     adjusted_work_cost_daily = quantize_money(adjusted_fuel_daily + daily_other_work_base)
 
-    # Scale active-day average to calendar day expectation (~6 working days/week = 0.857)
+    # Scale active-day average to calendar day expectation (~6 working days/week = 0.85) and reduced demand
     work_day_factor = Decimal("0.85")
-    cal_low = quantize_money(forecast.daily_low * work_day_factor)
-    cal_expected = quantize_money(forecast.daily_expected * work_day_factor)
-    cal_high = quantize_money(forecast.daily_high * work_day_factor)
-    cal_work_cost = quantize_money(adjusted_work_cost_daily * work_day_factor)
+    demand_factor = max(Decimal("0.00"), Decimal("1.00") - (request.demand_drop_pct / Decimal("100.00")))
+    cal_low = quantize_money(forecast.daily_low * work_day_factor * demand_factor)
+    cal_expected = quantize_money(forecast.daily_expected * work_day_factor * demand_factor)
+    cal_high = quantize_money(forecast.daily_high * work_day_factor * demand_factor)
+    cal_work_cost = quantize_money(
+        adjusted_work_cost_daily * work_day_factor * (Decimal("0.00") if demand_factor == Decimal("0.00") else Decimal("1.00"))
+    )
 
     bal_low = Decimal(request.opening_available_cash)
     bal_expected = Decimal(request.opening_available_cash)
@@ -221,6 +262,7 @@ def simulate_digital_twin(
     first_shortfall_date: date | None = None
 
     total_inflows = Decimal("0.00")
+    total_pending_settlements = Decimal("0.00")
     total_work_costs = Decimal("0.00")
     total_obligations = Decimal("0.00")
     total_extra = Decimal("0.00")
@@ -247,6 +289,10 @@ def simulate_digital_twin(
             in_exp = cal_expected
             in_high = cal_high
             work_cost = cal_work_cost
+            if request.demand_drop_pct >= Decimal("100.00") and day_idx == 1:
+                events.append("No-income stress test (100% demand drop)")
+            elif request.demand_drop_pct > Decimal("0.00") and day_idx == 1:
+                events.append(f"Reduced demand (-{quantize_money(request.demand_drop_pct)}%)")
 
         # Apply payout delay timing shift
         if delayed_amt > Decimal("0.00") and request.payout_delay_days > 0:
@@ -260,6 +306,19 @@ def simulate_digital_twin(
                 in_exp += delayed_amt
                 in_high += delayed_amt
                 events.append(f"Delayed payout received (+₹{quantize_money(delayed_amt)})")
+
+        # Pending settlements due on cur_date (plus past-due on day 1 if unshifted)
+        sett_inflow = Decimal(settlement_by_date.get(cur_date, Decimal("0.00")))
+        if day_idx == 1:
+            for d_sett, amt_sett in settlement_by_date.items():
+                if d_sett < start:
+                    sett_inflow += amt_sett
+        if sett_inflow > Decimal("0.00"):
+            in_low += sett_inflow
+            in_exp += sett_inflow
+            in_high += sett_inflow
+            total_pending_settlements += sett_inflow
+            events.append(f"Pending settlement (+₹{quantize_money(sett_inflow)})")
 
         # Obligations due on cur_date (plus overdue on day 1)
         ob_outflow = Decimal("0.00")
@@ -314,6 +373,7 @@ def simulate_digital_twin(
                 label=cur_date.strftime("%d %b"),
                 is_day_off=is_off,
                 projected_inflow=quantize_money(in_exp),
+                pending_settlement_inflow=quantize_money(sett_inflow),
                 projected_work_cost=quantize_money(work_cost),
                 obligation_outflow=quantize_money(ob_outflow),
                 extra_scenario_outflow=quantize_money(extra_outflow),
@@ -324,11 +384,37 @@ def simulate_digital_twin(
             )
         )
 
+    total_projected_net = quantize_money(total_inflows - total_work_costs)
+    reserve_avail = quantize_money(max(Decimal("0.00"), protection_reserve_available))
+    if first_shortfall_date is None and lowest_expected >= Decimal("500.00"):
+        protection_status = "covered_buffer"
+        protection_summary = (
+            f"Projected cash stays positive (lowest ₹{quantize_money(lowest_expected)}). "
+            f"Recorded emergency reserve: ₹{reserve_avail}."
+        )
+    elif first_shortfall_date is not None and reserve_avail >= abs(lowest_expected):
+        protection_status = "reserve_backstop"
+        protection_summary = (
+            f"Recorded savings reserve (₹{reserve_avail}) can cover the projected shortfall of "
+            f"₹{quantize_money(abs(lowest_expected))}."
+        )
+    elif first_shortfall_date is not None:
+        protection_status = "shortfall_risk"
+        protection_summary = (
+            f"Shortfall risk of ₹{quantize_money(abs(lowest_expected))} exceeds recorded reserve "
+            f"(₹{reserve_avail}); review non-essential outflows or due dates."
+        )
+    else:
+        protection_status = "thin_buffer"
+        protection_summary = (
+            f"Buffer narrows to ₹{quantize_money(lowest_expected)} with ₹{reserve_avail} in recorded reserve."
+        )
+
     assumptions = [
-        f"30-day timeline models a 6-day/week active work cadence (calendar multiplier 0.85 on active-day forecast).",
-        f"Fuel/operating cost adjustment applied: {request.fuel_cost_change_pct:+}%.",
-        "Scheduled obligations from your ledger are deducted on their exact due dates.",
-        "This Digital Twin is a deterministic simulation using your entered inputs and historical variability; it does not predict future earnings with certainty.",
+        "30-day timeline models a 6-day/week active work cadence (calendar multiplier 0.85 on active-day forecast).",
+        f"Fuel/operating cost adjustment applied: {request.fuel_cost_change_pct:+}%; demand drop applied: -{quantize_money(request.demand_drop_pct)}%.",
+        "Scheduled obligations and pending settlements are evaluated on their due dates and kept separate from historical ledger rows.",
+        "This Digital Twin is a hypothetical simulation only — it does not mutate transactions and never recommends extra hours, speeding, or unsafe shifts.",
     ]
 
     warnings: list[str] = []
@@ -336,6 +422,10 @@ def simulate_digital_twin(
         warnings.append(
             f"Projected expected balance turns negative on {first_shortfall_date.isoformat()} "
             f"(lowest projected balance: {quantize_money(lowest_expected)} {expected_currency} on {lowest_date.isoformat()})."
+        )
+    if total_obligations == Decimal("0.00"):
+        warnings.append(
+            "No scheduled obligations found inside this horizon; add rent/EMI dates for a complete stress test."
         )
     if forecast.method == "insufficient_history_fallback":
         warnings.append(forecast.uncertainty_note)
@@ -354,8 +444,15 @@ def simulate_digital_twin(
         first_shortfall_date=first_shortfall_date,
         total_projected_inflows=quantize_money(total_inflows),
         total_projected_work_costs=quantize_money(total_work_costs),
+        total_projected_net_earnings=total_projected_net,
+        total_pending_settlements=quantize_money(total_pending_settlements),
         total_scheduled_obligations=quantize_money(total_obligations),
         total_extra_scenario_costs=quantize_money(total_extra),
+        is_hypothetical=True,
+        protection_status=protection_status,
+        protection_summary=protection_summary,
+        forecast_model_name=fc_summary.model_name,
+        forecast_status=fc_summary.status,
         timeline=timeline,
         assumptions=assumptions,
         warnings=warnings,

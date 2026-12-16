@@ -27,5 +27,47 @@ services:
       timeout: 5s
       retries: 5
 
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-shiftshield}:${POSTGRES_PASSWORD:-shiftshield_dev}@postgres:5432/${POSTGRES_DB:-shiftshield}
+    command: ["alembic", "upgrade", "head"]
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.railway
+    profiles: ["app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-shiftshield}:${POSTGRES_PASSWORD:-shiftshield_dev}@postgres:5432/${POSTGRES_DB:-shiftshield}
+      ENABLE_BACKGROUND_SCHEDULER: "false"
+      APP_ENV: staging
+      GMAIL_ENABLED: "false"
+    ports:
+      - "8002:8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-shiftshield}:${POSTGRES_PASSWORD:-shiftshield_dev}@postgres:5432/${POSTGRES_DB:-shiftshield}
+      APP_ENV: staging
+      GMAIL_ENABLED: "false"
+    command: ["python", "-m", "app.worker"]
+
 volumes:
   shiftshield_pgdata:

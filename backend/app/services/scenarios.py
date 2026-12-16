@@ -69,19 +69,28 @@ def run_what_if_calculation(
 
     baseline_income = Decimal(request.baseline_expected_income)
     available_cash = Decimal(request.available_cash)
+    pending_settlements = Decimal(request.pending_settlements_amount)
 
-    # Apply income modifiers deterministically (Section 13.6 + days_off + delayed payout)
+    # Apply income modifiers deterministically (Section 13.6 + reduced demand + days_off + delayed payout)
     scenario_income = baseline_income * (Decimal("1.00") - (request.income_drop_pct / Decimal("100.00")))
+    scenario_income = scenario_income * (Decimal("1.00") - (request.demand_drop_pct / Decimal("100.00")))
     if request.days_off > 0:
         working_ratio = Decimal(request.period_days - request.days_off) / Decimal(request.period_days)
         scenario_income = scenario_income * working_ratio
-    scenario_income = scenario_income - Decimal(request.income_drop_amount) - Decimal(request.delayed_payout_amount)
+    scenario_income = (
+        scenario_income
+        + pending_settlements
+        - Decimal(request.income_drop_amount)
+        - Decimal(request.delayed_payout_amount)
+    )
     if scenario_income < Decimal("0.00"):
         scenario_income = Decimal("0.00")
 
     additional_expenses = Decimal(request.unexpected_expense) + Decimal(request.new_recurring_expense)
 
-    baseline_raw = available_cash + baseline_income - known_essential_expenses - chosen_reserve
+    baseline_raw = (
+        available_cash + baseline_income + pending_settlements - known_essential_expenses - chosen_reserve
+    )
     scenario_raw = (
         available_cash
         + scenario_income
@@ -121,6 +130,22 @@ def run_what_if_calculation(
                 name="Hypothetical income drop",
                 value=f"-{quantize_money(request.income_drop_pct)}%",
                 provenance="hypothetical",
+            )
+        )
+    if request.demand_drop_pct > Decimal("0.00"):
+        input_labels.append(
+            ScenarioInputLabel(
+                name="Hypothetical reduced demand",
+                value=f"-{quantize_money(request.demand_drop_pct)}%",
+                provenance="hypothetical",
+            )
+        )
+    if pending_settlements > Decimal("0.00"):
+        input_labels.append(
+            ScenarioInputLabel(
+                name="Pending settlements due in window",
+                value=f"{quantize_money(pending_settlements)} {expected_currency}",
+                provenance="imported",
             )
         )
     if request.income_drop_amount > Decimal("0.00"):
@@ -166,9 +191,17 @@ def run_what_if_calculation(
 
     assumptions = [
         f"Forecast window: {start.isoformat()} to {end.isoformat()} ({request.period_days} days).",
-        "All scenario modifiers are hypothetical test inputs; no actual payment or transfer is executed.",
+        "All scenario modifiers are hypothetical test inputs; no actual payment or transfer is executed and no ledger rows are mutated.",
         "Delayed payout removes the delayed amount from cash inflows within this forecast window.",
+        "This simulation never suggests extra hours, speeding, or unsafe shifts to close a shortfall.",
     ]
+
+    if scen_is_shortfall:
+        protection_status = "shortfall_risk"
+    elif scen_disc >= Decimal("500.00") or Decimal(request.protection_reserve_available) >= Decimal("500.00"):
+        protection_status = "covered_buffer"
+    else:
+        protection_status = "thin_buffer"
 
     warnings: list[str] = []
     if known_essential_expenses == Decimal("0.00"):
@@ -207,6 +240,9 @@ def run_what_if_calculation(
         scenario_is_shortfall=scen_is_shortfall,
         net_impact_delta=net_impact_delta,
         formula_explanation=formula_explanation,
+        pending_settlements_amount=quantize_money(pending_settlements),
+        protection_status=protection_status,
+        is_hypothetical=True,
         input_labels=input_labels,
         assumptions=assumptions,
         warnings=warnings,

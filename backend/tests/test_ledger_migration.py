@@ -17,7 +17,7 @@ from app.main import initialize_local_database
 from app.models.ledger import CanonicalTransaction, LedgerProjection
 from app.models.tables import Earning, Expense, IncomeSource, Worker
 
-HEAD = "0011_work_sessions"
+HEAD = "0017_background_notifications"
 OLD = "0003_worker_sessions"
 ROOT = Path(__file__).resolve().parents[1]
 

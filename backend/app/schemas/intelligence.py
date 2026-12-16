@@ -55,6 +55,7 @@ class IncomeShockAnalysisOut(BaseModel):
     alert_id: uuid.UUID | None = None
     alert_status: str | None = None
     is_synthetic_profile: bool = False
+    protection_status: str = "unassessed"
 
 
 class FinancialAlertOut(BaseModel):
@@ -84,11 +85,14 @@ class WhatIfScenarioRequest(BaseModel):
     period_days: int = Field(default=7, ge=1, le=90)
     currency: CurrencyCode = "INR"
     income_drop_pct: Decimal = Field(default=Decimal("0.00"), ge=Decimal("0.00"), le=Decimal("100.00"))
+    demand_drop_pct: Decimal = Field(default=Decimal("0.00"), ge=Decimal("0.00"), le=Decimal("100.00"))
     income_drop_amount: NonNegativeMoney = Decimal("0.00")
     days_off: int = Field(default=0, ge=0, le=90)
     unexpected_expense: NonNegativeMoney = Decimal("0.00")
     new_recurring_expense: NonNegativeMoney = Decimal("0.00")
     delayed_payout_amount: NonNegativeMoney = Decimal("0.00")
+    pending_settlements_amount: NonNegativeMoney = Decimal("0.00")
+    protection_reserve_available: NonNegativeMoney = Decimal("0.00")
     chosen_reserve_override: NonNegativeMoney | None = None
     persist_run: bool = True
 
@@ -118,6 +122,9 @@ class ScenarioComparisonOut(BaseModel):
     scenario_is_shortfall: bool
     net_impact_delta: Decimal
     formula_explanation: str
+    pending_settlements_amount: Decimal = Decimal("0.00")
+    protection_status: str = "unassessed"
+    is_hypothetical: bool = True
     input_labels: list[ScenarioInputLabel] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
@@ -141,6 +148,7 @@ class DigitalTwinRequest(BaseModel):
     horizon_days: int = Field(default=30, ge=7, le=60)
     currency: CurrencyCode = "INR"
     fuel_cost_change_pct: Decimal = Field(default=Decimal("0.00"), ge=Decimal("-50.00"), le=Decimal("200.00"))
+    demand_drop_pct: Decimal = Field(default=Decimal("0.00"), ge=Decimal("0.00"), le=Decimal("100.00"))
     days_off: int = Field(default=0, ge=0, le=30)
     days_off_start_day: int = Field(default=1, ge=1, le=30)
     repair_expense: NonNegativeMoney = Decimal("0.00")
@@ -149,6 +157,7 @@ class DigitalTwinRequest(BaseModel):
     payout_delay_days: int = Field(default=0, ge=0, le=30)
     new_recurring_expense: NonNegativeMoney = Decimal("0.00")
     new_recurring_frequency: str = Field(default="weekly")  # weekly, monthly
+    include_pending_settlements: bool = True
     assumed_daily_income_override: NonNegativeMoney | None = None
     assumed_daily_work_cost_override: NonNegativeMoney | None = None
 
@@ -169,6 +178,7 @@ class DigitalTwinDayPoint(BaseModel):
     label: str
     is_day_off: bool = False
     projected_inflow: Decimal
+    pending_settlement_inflow: Decimal = Decimal("0.00")
     projected_work_cost: Decimal
     obligation_outflow: Decimal
     extra_scenario_outflow: Decimal
@@ -192,8 +202,15 @@ class DigitalTwinResponse(BaseModel):
     first_shortfall_date: date | None = None
     total_projected_inflows: Decimal
     total_projected_work_costs: Decimal
+    total_projected_net_earnings: Decimal = Decimal("0.00")
+    total_pending_settlements: Decimal = Decimal("0.00")
     total_scheduled_obligations: Decimal
     total_extra_scenario_costs: Decimal
+    is_hypothetical: bool = True
+    protection_status: str = "unassessed"
+    protection_summary: str = ""
+    forecast_model_name: str | None = None
+    forecast_status: str | None = None
     timeline: list[DigitalTwinDayPoint] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)

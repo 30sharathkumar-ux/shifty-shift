@@ -79,6 +79,8 @@ class CopilotQueryResponse(BaseModel):
     llm_provider_used: str = "deterministic_fallback"
     data_provenance_notes: list[str] = Field(default_factory=list)
     ui_action: dict | None = None
+    evidence_references: list[str] = Field(default_factory=list)
+    clarification_needed: bool = False
 
 
 class CopilotConfirmEntriesRequest(BaseModel):

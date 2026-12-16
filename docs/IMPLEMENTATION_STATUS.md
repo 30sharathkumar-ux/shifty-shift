@@ -1,6 +1,6 @@
 # ShiftShield implementation status
 
-**Updated 14 December 2026 · Phase 14 GigFinder and authorized opportunities**
+**Updated 15 December 2026 · Phases 23–29 Complete (Synthetic Sandbox & Staging Ready; G4–G6 Gated)**
 
 Baseline revision `449601e2c8420d487478f23a630ec067f71db8ed` comes from the archive comment. All 116 archived files matched the local source. Project history was unavailable in the extracted directory.
 
@@ -22,11 +22,81 @@ Baseline revision `449601e2c8420d487478f23a630ec067f71db8ed` comes from the arch
 | 12 · Settlement tracking and discrepancy detection | VERIFIED locally · synthetic data | [Settlement guide](SETTLEMENTS.md), [completion report](phases/PHASE_12_REPORT.md) |
 | 13 · Historical gig profitability and work sessions | VERIFIED locally · synthetic data | [Profitability guide](PROFITABILITY.md), [completion report](phases/PHASE_13_REPORT.md) |
 | 14 · GigFinder and authorized opportunities | VERIFIED locally · simulated and historical | [GigFinder guide](GIGFINDER.md), [completion report](phases/PHASE_14_REPORT.md) |
-| 15–29 | NOT_STARTED under this roadmap | Existing features and test milestone numbers are inventoried in the audit |
+| 15 · Income and expense forecasting | VERIFIED locally · synthetic and causal backtest | [Forecasting tests](../backend/tests/test_forecasts.py), [migration 0012](../backend/alembic/versions/0012_forecasts.py) |
+| 16 · Financial digital twin and what-if simulation | VERIFIED locally · deterministic stress & replay | [Phase 16 tests](../backend/tests/test_phase16_twin_and_scenarios.py) |
+| 17 · Worker-controlled income passport | VERIFIED locally · redacted & revocable share | [Passport tests](../backend/tests/test_passport.py), [migration 0013](../backend/alembic/versions/0013_income_passports.py) |
+| 18 · Credit readiness and partner workflow | VERIFIED locally · sandbox & consent gated | [Phase 18 tests](../backend/tests/test_phase18_credit_readiness.py), [migration 0014](../backend/alembic/versions/0014_partner_applications.py) |
+| 19 · Insurance and claims | VERIFIED locally · idempotent claims & expiry | [Phase 19 tests](../backend/tests/test_phase19_insurance_claims.py), [migration 0015](../backend/alembic/versions/0015_insurance_claims.py) |
+| 20 · Adaptive savings and financial runway | VERIFIED locally · Decimal runway & zero auto-debit | [Phase 20 tests](../backend/tests/test_phase20_savings_runway.py) |
+| 21 · Fraud protection and grievance trust | VERIFIED locally · ScamShield eval & persistent cases | [Phase 21 tests](../backend/tests/test_phase21_fraud_and_grievance.py), [migration 0016](../backend/alembic/versions/0016_grievance_cases.py) |
+| 22 · Secure MCP server | VERIFIED locally · 14 read-only MCP tools & auth | [MCP contracts](mcp-contracts.md), [Phase 22 tests](../backend/tests/test_phase22_mcp_server.py) |
+| 23 · LangGraph and MCP integration | VERIFIED locally · constrained MCP adapter & abstention | [Copilot MCP adapter](../backend/app/mcp/copilot_adapter.py), [Phase 23 tests](../backend/tests/test_phase23_langgraph_mcp.py) |
+| 24 · Multilingual complete financial journeys | VERIFIED locally · en/kn/hi/ml & ambiguity clarification | [Multilingual journeys](../backend/app/services/multilingual_journeys.py), [Phase 24 tests](../backend/tests/test_phase24_multilingual_journeys.py) |
+| 25 · Frontend integration and usability | VERIFIED locally · reusable financial cards & web export | [Mobile panels](../mobile/src/screens/), [Phase 25 tests](../mobile/tests/phase25Integration.test.mjs) |
+| 26 · Background jobs and notifications | VERIFIED locally · durable DB leases & lock-screen privacy | [Notification service](../backend/app/services/notifications.py), [migration 0017](../backend/alembic/versions/0017_background_notifications.py), [Phase 26 tests](../backend/tests/test_phase26_jobs_and_notifications.py) |
+| 27 · Full regression and AI evaluation | VERIFIED locally · synthetic eval_v1 & Decimal boundaries | [Evaluation report](evaluation.md), [Phase 27 tests](../backend/tests/test_phase27_regression_and_eval.py) |
+| 28 · Privacy, security and regulatory review | VERIFIED locally · cross-worker sweep & G4–G6 gated | [Security & privacy review](security-and-privacy.md), [Phase 28 tests](../backend/tests/test_phase28_security_privacy.py) |
+| 29 · Deployment and production readiness | VERIFIED locally (staging/sandbox) · separated worker & metrics | [Operations runbook](operations.md), [worker entrypoint](../backend/app/worker.py), [Phase 29 tests](../backend/tests/test_phase29_operations.py) |
 
 ## Physical Android QA · 15 December
 
 The generated Android project, USB runtime configuration and separate synthetic QA database are prepared. Expo prebuild and host service checks passed. Full native compilation and physical-device checks remain blocked by the installed tools, available storage and the absent USB device. [Android Studio setup](qa/ANDROID_STUDIO_SETUP.md) · [Phase 00–14 test matrix](qa/FEATURE_TEST_MATRIX.md)
+
+## Phases 23–29 · 15 December
+
+- **Phase 23:** Added `backend/app/mcp/copilot_adapter.py` enforcing per-intent read-only MCP allowlists, strict argument validation, untrusted payload sanitization, model-independent Rupee formatting, evidence reference extraction, and failure abstention inside `copilot.py`.
+- **Phase 24:** Added `backend/app/services/multilingual_journeys.py` supporting `earning_summary`, `settlement_dispute`, `coverage_lookup`, `savings_runway`, and `clarify_ambiguous` across `en`/`kn`/`hi`/`ml` and code-switched inputs.
+- **Phase 25:** Integrated typed client APIs and reusable accessible panels (`SavingsRunwayPanel.tsx`, `CreditReadinessPanel.tsx`, `InsuranceClaimsPanel.tsx`, `TrustDashboardPanel.tsx`) into `PlanScreen.tsx` and `ProfileScreen.tsx`.
+- **Phase 26:** Added migration `0017_background_notifications` (`scheduler_leases`, `notification_preferences`, `worker_notifications`), atomic DB-leased sweep (`notifications.py`), quiet-hour/consent/daily-cap controls, amount-redacted default lock-screen notifications, and `/briefing/{preferences,notifications,sweep}` endpoints.
+- **Phase 27–29:** Added synthetic evaluation report (`docs/evaluation.md`), cross-worker isolation & security review (`docs/security-and-privacy.md`), and production deployment topology (`docker-compose.yml` app profile with `migrate`/`api`/`worker`, `/health/metrics`, `backend/app/worker.py`, `docs/operations.md`). Production gates G4–G6 remain explicitly gated until external legal, partner, and operational sign-off.
+
+## Phase 22 · 15 December
+
+Added `backend/app/mcp/` (`auth.py`, `finance_server.py`) using the official `mcp` Python SDK (`MCPServer` 2.3.0) exposing 14 strictly read-only Finance tools backed by shared domain services, session-token authentication, `mcp:read` scope checks, cross-tenant/worker-selector rejection, timeouts, response size limits, and sanitized audit events.
+
+- 167 backend tests passed (`-W error`) with two PostgreSQL-only skips on SQLite.
+
+## Phase 21 · 15 December
+
+Added `grievance_cases` (`0016_grievance_cases`), expanded `scamshield.py` with fake payment confirmation & callback-impersonation rules, secret redaction on matched snippets, and `evaluate_scamshield_benchmark`, plus `GET /api/v1/trust/dashboard`, `GET/POST /api/v1/trust/cases`, `POST /api/v1/trust/cases/{id}/escalate` (worker-confirmed official channels), and `verify-resolution`.
+
+- 165 backend tests passed (`-W error`) with two PostgreSQL-only skips on SQLite. Alembic `upgrade head` and `alembic check` passed at `0016_grievance_cases`.
+
+## Phase 20 · 15 December
+
+Added `savings_runway.py` and `/api/v1/savings/runway` (`GET` and `POST /plan`) computing exact Decimal reserve runway days (`₹4,500 / ₹450 = 10.00 days`), handling unknown/zero denominators safely, disclosing unpaid obligations separately, providing flexible weekly contribution bands, and keeping `transfers_executed=False` and `automatic_debits_enabled=False`.
+
+- 163 backend tests passed (`-W error`) with two PostgreSQL-only skips on SQLite.
+
+## Phase 19 · 15 December
+
+Added `insurance_policies` and `insurance_claims` (`0015_insurance_claims`), `GET/POST /api/v1/coverage` (expiry tracking, duplicate coverage warnings, unverified benefit discovery with `auto_enrolled: false`), `GET/POST /api/v1/claims` (idempotency-key replay preventing duplicates, separate evidence and partner submission consent gates), and `POST /api/v1/claims/{id}/escalate`.
+
+- 162 backend tests passed (`-W error`) with two PostgreSQL-only skips on SQLite. Alembic `upgrade head` and `alembic check` passed at `0015_insurance_claims`.
+
+## Phase 18 · 15 December
+
+Added `partner_applications` (`0014_partner_applications`), `GET /api/v1/partner-applications/readiness` (documented income variability, 30d surplus, missing evidence, zero protected-trait/raw-SMS scoring, live lending disabled), `POST /api/v1/partner-applications` with separate consent and disclosure validation, and `POST /api/v1/partner-applications/{id}/withdraw` revoking linked consent.
+
+- 160 backend tests passed (`-W error`) with two PostgreSQL-only skips on SQLite. Alembic `upgrade head` and `alembic check` passed at `0014_partner_applications`.
+
+## Phase 17 · 15 December
+
+Added `income_passports` (`0013_income_passports`), `GET /api/v1/passport` preview reconciled strictly to Phase 11 `recorded-activity`, `POST /api/v1/passport` explicit worker-reviewed export with purpose, expiry, redacted `.txt`/`.csv` downloads, `POST /api/v1/passport/{id}/revoke`, `GET /api/v1/passport/share/{share_token}` (410 Gone when expired or revoked), and `PassportPanel` in `IncomeLedgerScreen.tsx`.
+
+- 158 backend tests passed (`-W error`) with two PostgreSQL-only skips on SQLite. Alembic `upgrade head` and `alembic check` passed at `0013_income_passports`. Mobile `tsc --noEmit`, 33 unit tests, and Expo web export (340 modules) passed.
+
+## Phase 16 · 15 December
+
+Enhanced `digital_twin.py`, `scenarios.py`, and `income_shock.py` with reduced-demand / no-income (`100%`) stress tests, pending settlement inflows with payout-delay shifts, net-earnings projections, recorded-reserve protection status, missing-obligation warnings, hypothetical labels, explicit non-harmful-work guardrails, and deterministic `POST /api/v1/scenarios/runs/{run_id}/replay` without mutating ledger rows. Updated `PlanScreen.tsx` with `-50% Demand` and `No Income (100%)` chips and protection/net-earnings display.
+
+- 156 backend tests passed (`-W error`) with two PostgreSQL-only skips on SQLite. SQLite Alembic `upgrade head` and `alembic check` passed at `0012_forecasts`. Mobile `tsc --noEmit`, 33 unit tests, and Expo web export (339 modules) passed.
+
+## Phase 15 · 15 December
+
+Added `forecast_runs` (`0012_forecasts`), causal walk-forward backtesting (`naive_median`, `weekday_median`, `exponential_smoothing`, `seasonal_weekday_blend`), quality-adequacy disabling, sparse-history fallback, work-expense forecasting, separate pending settlements and scheduled obligations, `/api/v1/forecasts` GET/POST/{run_id} endpoints, and `ForecastPanel` in Plan.
+
+- 151 backend tests passed (`-W error`) with two PostgreSQL-only skips on SQLite. SQLite Alembic `upgrade head` and `alembic check` passed at `0012_forecasts`. Mobile `tsc --noEmit`, 33 unit tests, and Expo web export (339 modules) passed. PostgreSQL 17 dedicated test run pending.
 
 ## Phase 14 · 14 December
 

@@ -34,11 +34,17 @@ export function StatusPill({
 export function SectionCard({
   children,
   style,
+  accessibilityLabel,
 }: {
   children: React.ReactNode;
   style?: object;
+  accessibilityLabel?: string;
 }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+  return (
+    <View style={[styles.card, style]} accessibilityLabel={accessibilityLabel}>
+      {children}
+    </View>
+  );
 }
 
 export function QuickChip({

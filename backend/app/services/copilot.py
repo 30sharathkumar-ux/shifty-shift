@@ -46,7 +46,15 @@ from app.services.income_shock import (
     ShockObligationPoint,
     evaluate_income_shock,
 )
+from app.mcp.copilot_adapter import CopilotMCPAdapter
 from app.services.llm_adapter import call_llm_json, resolve_active_llm_provider
+from app.services.multilingual_journeys import (
+    EXTRA_HI_MARKERS,
+    EXTRA_KN_MARKERS,
+    EXTRA_ML_MARKERS,
+    detect_multilingual_journey,
+    execute_multilingual_journey,
+)
 from app.services.proactive_briefing import generate_daily_briefing
 from app.services.scamshield import analyze_suspicious_message
 from app.services.scenarios import run_what_if_calculation
@@ -72,11 +80,13 @@ class CopilotState(TypedDict):
     reply_text: str
     llm_provider_used: str
     ui_action: dict | None
+    evidence_references: list[str]
+    clarification_needed: bool
 
 
-_KANNADA_MARKERS = ("nanna", "aagide", "tingalu", "madoke", "agutta", "kadime", "kannada", "eshtu", "beku")
-_HINDI_MARKERS = ("mera", "kitna", "kamai", "kharcha", "mahine", "kiraya", "hindi", "paise")
-_MALAYALAM_MARKERS = ("ente", "ethra", "varumanam", "chilavu", "malayalam")
+_KANNADA_MARKERS = ("nanna", "aagide", "tingalu", "madoke", "agutta", "kadime", "kannada", "eshtu", "beku") + EXTRA_KN_MARKERS
+_HINDI_MARKERS = ("mera", "kitna", "kamai", "kharcha", "mahine", "kiraya", "hindi", "paise") + EXTRA_HI_MARKERS
+_MALAYALAM_MARKERS = ("ente", "ethra", "varumanam", "chilavu", "malayalam") + EXTRA_ML_MARKERS
 
 
 def detect_language(text: str, explicit_language: str | None, fallback_language: str) -> str:
@@ -234,6 +244,19 @@ def _classify_intent(text: str) -> tuple[CopilotIntent, dict]:
                 "target_amount": amt,
             }
             return CopilotIntent.VOICE_ACTION, params
+
+    # 4a. Phase 24 multilingual complete journeys & ambiguity clarification
+    explicit_grievance_action = any(k in lowered for k in ("file ", "complain", "complaint", "report fraud", "grievance"))
+    j_match = detect_multilingual_journey(text)
+    if j_match.journey and not explicit_grievance_action:
+        params["multilingual_journey"] = {
+            "journey": j_match.journey,
+            "confidence": str(j_match.confidence),
+            "clarification_reason": j_match.clarification_reason,
+            "candidate_amounts": j_match.candidate_amounts,
+            "candidate_dates": j_match.candidate_dates,
+        }
+        return CopilotIntent.GENERAL_HELP, params
 
     # 4b. Propose filing a grievance / payout dispute by voice
     if any(k in lowered for k in ("grievance", "dispute", "complaint", "complain", "report fraud", "missing payout", "delayed payout")):
@@ -520,6 +543,8 @@ def run_copilot_query(
         }
 
     def route_from_supervisor(state: CopilotState) -> str:
+        if state["extracted_params"].get("multilingual_journey"):
+            return "multilingual_journey"
         intent = state["intent"]
         if intent == CopilotIntent.RECORD_ENTRY.value:
             return "income_intelligence"
@@ -836,73 +861,121 @@ def run_copilot_query(
                 "data_provenance_notes": prov_notes,
             }
 
-        # INCOME_SUMMARY read-only query
-        summary = calculate_net_earnings_summary(
-            worker_id=w_obj.id,
-            earnings=[
-                EarningRecordInput(
-                    source_id=r.source_id,
-                    source_name=r.source.source_name,
-                    work_category=r.source.work_category,
-                    gross_amount=r.gross_amount,
-                    incentive_amount=r.incentive_amount,
-                    tip_amount=r.tip_amount,
-                    deduction_amount=r.deduction_amount,
-                    currency=r.currency,
-                    verification_status=r.verification_status,
-                    data_provenance=r.data_provenance,
-                )
-                for r in earnings
-            ],
-            expenses=[
-                ExpenseRecordInput(
-                    category=x.category,
-                    amount=x.amount,
-                    currency=x.currency,
-                    expense_type=x.expense_type,
-                )
-                for x in expenses
-            ],
-            obligations=[
-                ObligationInput(
-                    amount=o.amount,
-                    currency=o.currency,
-                    is_essential=o.is_essential,
-                    status=o.status,
-                )
-                for o in obligations
-            ],
-            reserves=[ReserveInput(target_amount=g.target_amount, currency=g.currency) for g in reserves],
-            is_synthetic_profile=w_obj.is_synthetic,
+        # INCOME_SUMMARY read-only query via constrained MCP adapter (Phase 23)
+        adapter = CopilotMCPAdapter()
+        net_res = adapter.invoke(
+            db,
+            w_obj,
+            intent=CopilotIntent.INCOME_SUMMARY.value,
+            tool_name="get_net_work_earnings",
+            arguments={},
+            raise_on_auth_error=False,
         )
-
-        figures["gross_recorded_income"] = f"{summary.gross_recorded_income} {summary.currency}"
-        figures["platform_deductions"] = f"{summary.platform_deductions} {summary.currency}"
-        figures["recorded_work_expenses"] = f"{summary.recorded_work_expenses} {summary.currency}"
-        figures["net_work_earnings"] = f"{summary.net_work_earnings} {summary.currency}"
-        figures["recorded_household_expenses"] = f"{summary.recorded_household_expenses} {summary.currency}"
-
-        if state["extracted_params"].get("focus_category") == "fuel":
-            fuel_total = sum(
-                (
-                    x.amount
-                    for x in expenses
-                    if any(k in x.category.lower() for k in ("fuel", "petrol", "cng", "diesel"))
-                ),
-                Decimal("0.00"),
+        if not net_res.ok or net_res.data is None:
+            warnings.append(
+                net_res.error_message
+                or "MCP tool failure while loading income summary; abstained from numeric estimate."
             )
-            figures["fuel_expenses_total"] = f"{quantize_money(fuel_total)} {summary.currency}"
+            traces.append(
+                ToolExecutionTrace(
+                    tool_name="mcp:get_net_work_earnings",
+                    arguments={},
+                    summary="MCP tool failure; abstained without estimating amounts.",
+                ).model_dump()
+            )
+            return {
+                "tool_traces": traces,
+                "supporting_figures": {},
+                "assumptions": ["No amounts shown because verified MCP ledger retrieval failed."],
+                "warnings": warnings,
+                "data_provenance_notes": prov_notes,
+                "evidence_references": [],
+                "reply_text": "Could not verify your earnings from ShiftShield MCP right now, so no amounts were estimated.",
+            }
+
+        sdata = net_res.data
+        curr = str(sdata.get("currency", "INR"))
+        figures["gross_recorded_income"] = f"{sdata.get('gross_recorded_income', '0.00')} {curr}"
+        figures["platform_deductions"] = f"{sdata.get('platform_deductions', '0.00')} {curr}"
+        figures["recorded_work_expenses"] = f"{sdata.get('recorded_work_expenses', '0.00')} {curr}"
+        figures["net_work_earnings"] = f"{sdata.get('net_work_earnings', '0.00')} {curr}"
+        figures["recorded_household_expenses"] = f"{sdata.get('recorded_household_expenses', '0.00')} {curr}"
+
+        ev_refs = list(state.get("evidence_references") or [])
+        ev_refs.extend(net_res.evidence_references)
 
         traces.append(
             ToolExecutionTrace(
-                tool_name="get_income_summary",
-                arguments={"worker_id": str(w_obj.id)},
-                summary=summary.formula_explanation,
+                tool_name="mcp:get_net_work_earnings",
+                arguments={},
+                summary=str(sdata.get("formula_explanation", "Calculated via MCP Finance server.")),
             ).model_dump()
         )
-        assumptions.extend(summary.assumptions)
-        warnings.extend(summary.warnings)
-        prov_notes.append("Calculated from ShiftShield ledger records using deterministic Decimal totals.")
+        assumptions.extend(sdata.get("assumptions") or [])
+        warnings.extend(sdata.get("warnings") or [])
+
+        if state["extracted_params"].get("focus_category") == "fuel":
+            exp_res = adapter.invoke(
+                db,
+                w_obj,
+                intent=CopilotIntent.INCOME_SUMMARY.value,
+                tool_name="get_expense_breakdown",
+                arguments={"start_date": "2020-01-01"},
+                raise_on_auth_error=False,
+            )
+            if exp_res.ok and exp_res.data is not None:
+                fuel_total = sum(
+                    (
+                        Decimal(str(cat_row.get("amount", "0.00")))
+                        for cat_row in exp_res.data.get("categories", [])
+                        if any(k in str(cat_row.get("category", "")).lower() for k in ("fuel", "petrol", "cng", "diesel"))
+                    ),
+                    Decimal("0.00"),
+                )
+                figures["fuel_expenses_total"] = f"{quantize_money(fuel_total)} {curr}"
+                ev_refs.extend(exp_res.evidence_references)
+                traces.append(
+                    ToolExecutionTrace(
+                        tool_name="mcp:get_expense_breakdown",
+                        arguments={"start_date": "2020-01-01"},
+                        summary=f"Fuel expense total computed via MCP: {figures['fuel_expenses_total']}",
+                    ).model_dump()
+                )
+            else:
+                warnings.append(exp_res.error_message or "Could not verify fuel expenses via MCP.")
+
+        if any(k in state["message"].lower() for k in ("payout", "settlement", "pending", "due")):
+            set_res = adapter.invoke(
+                db,
+                w_obj,
+                intent=CopilotIntent.INCOME_SUMMARY.value,
+                tool_name="get_pending_settlements",
+                arguments={},
+                raise_on_auth_error=False,
+            )
+            if set_res.ok and set_res.data is not None:
+                srows = set_res.data.get("settlements", [])
+                pending_s = [
+                    r
+                    for r in srows
+                    if r.get("status") in ("pending", "partially_received", "overdue", "disputed")
+                ]
+                pend_tot = sum(
+                    (Decimal(str(r.get("difference", "0.00"))) for r in pending_s),
+                    Decimal("0.00"),
+                )
+                figures["pending_settlements_count"] = str(len(pending_s))
+                figures["pending_settlements_total"] = f"{quantize_money(pend_tot)} {curr}"
+                ev_refs.extend(set_res.evidence_references)
+                traces.append(
+                    ToolExecutionTrace(
+                        tool_name="mcp:get_pending_settlements",
+                        arguments={},
+                        summary=f"Found {len(pending_s)} pending settlement(s) via MCP.",
+                    ).model_dump()
+                )
+
+        prov_notes.append("Retrieved via constrained read-only Finance MCP server with deterministic Decimal totals.")
 
         return {
             "tool_traces": traces,
@@ -910,6 +983,7 @@ def run_copilot_query(
             "assumptions": assumptions,
             "warnings": warnings,
             "data_provenance_notes": prov_notes,
+            "evidence_references": list(dict.fromkeys(ev_refs)),
         }
 
     def financial_health_node(state: CopilotState) -> dict:
@@ -1451,7 +1525,35 @@ def run_copilot_query(
             ]
         }
 
+    def multilingual_journey_node(state: CopilotState) -> dict:
+        from app.services.multilingual_journeys import JourneyMatch
+
+        w_obj = db.scalar(select(Worker).where(Worker.id == uuid.UUID(state["worker_id"])))
+        meta = state["extracted_params"].get("multilingual_journey") or {}
+        match = JourneyMatch(
+            journey=meta.get("journey"),
+            confidence=Decimal(str(meta.get("confidence", "0.90"))),
+            clarification_reason=meta.get("clarification_reason"),
+            candidate_amounts=list(meta.get("candidate_amounts") or []),
+            candidate_dates=list(meta.get("candidate_dates") or []),
+        )
+        res = execute_multilingual_journey(
+            db,
+            worker=w_obj,
+            language=state["language"],
+            match=match,
+            adapter=CopilotMCPAdapter(),
+        )
+        res["tool_traces"] = list(state["tool_traces"]) + list(res.get("tool_traces") or [])
+        res["warnings"] = list(state["warnings"]) + list(res.get("warnings") or [])
+        return res
+
     def response_agent_node(state: CopilotState) -> dict:
+        if state.get("reply_text"):
+            return {
+                "reply_text": state["reply_text"],
+                "llm_provider_used": state.get("llm_provider_used") or "deterministic_fallback",
+            }
         from decimal import Decimal
 
         lang = state["language"]
@@ -2169,6 +2271,7 @@ def run_copilot_query(
     builder.add_node("voice_action", voice_action_node)
     builder.add_node("term_explainer", term_explainer_node)
     builder.add_node("general_help", general_help_node)
+    builder.add_node("multilingual_journey", multilingual_journey_node)
     builder.add_node("response_agent", response_agent_node)
 
     builder.add_edge(START, "intent_processor")
@@ -2188,6 +2291,7 @@ def run_copilot_query(
             "voice_action": "voice_action",
             "term_explainer": "term_explainer",
             "general_help": "general_help",
+            "multilingual_journey": "multilingual_journey",
         },
     )
     for node_name in (
@@ -2203,6 +2307,7 @@ def run_copilot_query(
         "voice_action",
         "term_explainer",
         "general_help",
+        "multilingual_journey",
     ):
         builder.add_edge(node_name, "response_agent")
     builder.add_edge("response_agent", END)
@@ -2228,6 +2333,8 @@ def run_copilot_query(
             "reply_text": "",
             "llm_provider_used": "deterministic_fallback",
             "ui_action": None,
+            "evidence_references": [],
+            "clarification_needed": False,
         }
     )
 
@@ -2245,6 +2352,8 @@ def run_copilot_query(
         llm_provider_used=final_state["llm_provider_used"],
         data_provenance_notes=final_state["data_provenance_notes"],
         ui_action=final_state.get("ui_action"),
+        evidence_references=final_state.get("evidence_references") or [],
+        clarification_needed=bool(final_state.get("clarification_needed", False)),
     )
 
 

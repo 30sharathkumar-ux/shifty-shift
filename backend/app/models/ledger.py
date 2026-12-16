@@ -2,6 +2,16 @@
 
 from app.core.database import Base
 from app.models.evidence_v1 import retention_columns
+from app.models.forecasts_v1 import define_forecasts
+from app.models.grievances_v1 import define_grievances
+from app.models.insurance_v1 import define_insurance
+from app.models.notifications_v1 import (
+    define_notification_preferences,
+    define_scheduler_leases,
+    define_worker_notifications,
+)
+from app.models.partner_applications_v1 import define_partner_applications
+from app.models.passports_v1 import define_passports
 from app.models.settlements_v1 import define_settlements
 from app.models.work_sessions_v1 import define_work_sessions
 from app.models.ledger_backfill_v1 import utc
@@ -17,6 +27,14 @@ define_tables(Base.metadata)
 retention_columns(Base.metadata)
 define_settlements(Base.metadata)
 define_work_sessions(Base.metadata)
+define_forecasts(Base.metadata)
+define_passports(Base.metadata)
+define_partner_applications(Base.metadata)
+define_insurance(Base.metadata)
+define_grievances(Base.metadata)
+define_scheduler_leases(Base.metadata)
+define_notification_preferences(Base.metadata)
+define_worker_notifications(Base.metadata)
 allow_multiple_observations(Base.metadata.tables["transaction_candidates"])
 
 
@@ -107,3 +125,39 @@ class LedgerProjection(Base):
 
 class LedgerOperation(Base):
     __table__ = Base.metadata.tables["ledger_operations"]
+
+
+class ForecastRun(Base):
+    __table__ = Base.metadata.tables["forecast_runs"]
+
+
+class IncomePassport(Base):
+    __table__ = Base.metadata.tables["income_passports"]
+
+
+class PartnerApplication(Base):
+    __table__ = Base.metadata.tables["partner_applications"]
+
+
+class InsurancePolicy(Base):
+    __table__ = Base.metadata.tables["insurance_policies"]
+
+
+class InsuranceClaim(Base):
+    __table__ = Base.metadata.tables["insurance_claims"]
+
+
+class GrievanceCase(Base):
+    __table__ = Base.metadata.tables["grievance_cases"]
+
+
+class SchedulerLease(Base):
+    __table__ = Base.metadata.tables["scheduler_leases"]
+
+
+class NotificationPreference(Base):
+    __table__ = Base.metadata.tables["notification_preferences"]
+
+
+class WorkerNotification(Base):
+    __table__ = Base.metadata.tables["worker_notifications"]

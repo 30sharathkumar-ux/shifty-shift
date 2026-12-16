@@ -13,7 +13,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test:sms": "node --test tests/bankAlerts.test.mjs",
-    "test": "node --test tests/bankAlerts.test.mjs tests/bankPreview.test.mjs tests/planning.test.mjs tests/extractionReview.test.mjs tests/reconciliation.test.mjs tests/opportunities.test.mjs"
+    "test": "node --test tests/bankAlerts.test.mjs tests/bankPreview.test.mjs tests/planning.test.mjs tests/extractionReview.test.mjs tests/reconciliation.test.mjs tests/opportunities.test.mjs tests/phase25Integration.test.mjs"
   },
   "dependencies": {
     "@auth0/auth0-spa-js": "^2.31.0",

@@ -37,6 +37,8 @@ import {
   ConsentRecord,
   CopilotConfirmEntriesResponse,
   CopilotQueryResponse,
+  CoverageInventoryOut,
+  CreditReadinessOut,
   CsvImportCommitResponse,
   CsvImportPreviewResponse,
   DailyBriefingResponse,
@@ -49,22 +51,33 @@ import {
   Expense,
   ExpenseType,
   FinancialTrendsResponse,
+  ForecastOverviewResponse,
+  ForecastResponse,
   GigWorkerBFSIBundle,
+  PassportExportOut,
+  PassportPreviewOut,
+  PassportRecordSummary,
+  GrievanceCaseOut,
   GrievanceTicket,
   IncomeShockAnalysis,
   IncomeSource,
+  InsuranceClaimOut,
+  InsurancePolicyOut,
   NetEarningsSummary,
   Obligation,
+  PartnerApplicationOut,
   PayoutStatusResponse,
   ProposedEarningEntry,
   ProposedExpenseEntry,
   SafeToSpendResponse,
   SamplePartnerIncentive,
   SavingsGoal,
+  SavingsRunwayOut,
   ScamShieldAnalyzeResponse,
   ScenarioComparison,
   SummaryExportResponse,
   StatementPreview,
+  TrustDashboardOut,
   VoiceUtteranceResponse,
   WorkCategory,
   Worker,
@@ -655,6 +668,7 @@ export const shiftShieldApi = {
       opening_available_cash: string;
       horizon_days?: number;
       fuel_cost_change_pct?: string;
+      demand_drop_pct?: string;
       days_off?: number;
       repair_expense?: string;
       delayed_payout_amount?: string;
@@ -876,6 +890,69 @@ export const shiftShieldApi = {
     );
   },
 
+  async getForecastOverview(
+    token: string,
+    horizonDays = 14
+  ): Promise<ForecastOverviewResponse> {
+    return request<ForecastOverviewResponse>(
+      `/forecasts?horizon_days=${horizonDays}`,
+      { method: "GET" },
+      token
+    );
+  },
+
+  async createForecastRun(
+    token: string,
+    horizonDays = 14
+  ): Promise<ForecastResponse> {
+    return request<ForecastResponse>(
+      "/forecasts",
+      {
+        method: "POST",
+        body: JSON.stringify({ horizon_days: horizonDays, currency: "INR" }),
+      },
+      token
+    );
+  },
+
+  async previewPassport(token: string, periodStart?: string, periodEnd?: string): Promise<PassportPreviewOut> {
+    const params = new URLSearchParams();
+    if (periodStart) params.set("period_start", periodStart);
+    if (periodEnd) params.set("period_end", periodEnd);
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    return request<PassportPreviewOut>(`/passport${qs}`, { method: "GET" }, token);
+  },
+
+  async listPassportExports(token: string): Promise<PassportRecordSummary[]> {
+    return request<PassportRecordSummary[]>("/passport/exports", { method: "GET" }, token);
+  },
+
+  async exportPassport(
+    token: string,
+    payload: {
+      period_start?: string;
+      period_end?: string;
+      purpose: string;
+      recipient_label?: string;
+      expires_in_hours: number;
+      worker_reviewed: boolean;
+    }
+  ): Promise<PassportExportOut> {
+    return request<PassportExportOut>(
+      "/passport",
+      { method: "POST", body: JSON.stringify({ currency: "INR", ...payload }) },
+      token
+    );
+  },
+
+  async revokePassport(token: string, passportId: string): Promise<PassportRecordSummary> {
+    return request<PassportRecordSummary>(
+      `/passport/${passportId}/revoke`,
+      { method: "POST" },
+      token
+    );
+  },
+
   async extractDocument(
     token: string,
     payload: DocumentExtractionRequest
@@ -950,5 +1027,114 @@ export const shiftShieldApi = {
       throw new Error(`API ${resp.status}: ${detail}`);
     }
     return (await resp.json()) as VoiceUtteranceResponse;
+  },
+
+  async getCreditReadiness(token: string, currency = "INR"): Promise<CreditReadinessOut> {
+    return request<CreditReadinessOut>(`/partner-applications/readiness?currency=${encodeURIComponent(currency)}`, {}, token);
+  },
+
+  async listPartnerApplications(token: string): Promise<PartnerApplicationOut[]> {
+    return request<PartnerApplicationOut[]>("/partner-applications", {}, token);
+  },
+
+  async submitPartnerApplication(
+    token: string,
+    payload: {
+      product_type: string;
+      partner_name: string;
+      requested_amount: string;
+      passport_id?: string | null;
+      separate_consent_confirmed: boolean;
+      disclosure_acknowledged: boolean;
+    }
+  ): Promise<PartnerApplicationOut> {
+    return request<PartnerApplicationOut>(
+      "/partner-applications",
+      { method: "POST", body: JSON.stringify({ currency: "INR", ...payload }) },
+      token
+    );
+  },
+
+  async withdrawPartnerApplication(token: string, applicationId: string): Promise<PartnerApplicationOut> {
+    return request<PartnerApplicationOut>(
+      `/partner-applications/${applicationId}/withdraw`,
+      { method: "POST" },
+      token
+    );
+  },
+
+  async getCoverageInventory(token: string): Promise<CoverageInventoryOut> {
+    return request<CoverageInventoryOut>("/coverage", {}, token);
+  },
+
+  async addCoveragePolicy(
+    token: string,
+    payload: Record<string, unknown>
+  ): Promise<InsurancePolicyOut> {
+    return request<InsurancePolicyOut>(
+      "/coverage",
+      { method: "POST", body: JSON.stringify(payload) },
+      token
+    );
+  },
+
+  async listClaims(token: string): Promise<InsuranceClaimOut[]> {
+    return request<InsuranceClaimOut[]>("/claims", {}, token);
+  },
+
+  async submitClaim(token: string, payload: Record<string, unknown>): Promise<InsuranceClaimOut> {
+    return request<InsuranceClaimOut>(
+      "/claims",
+      { method: "POST", body: JSON.stringify(payload) },
+      token
+    );
+  },
+
+  async getSavingsRunway(
+    token: string,
+    opts?: { dailyEssentialsOverride?: string; targetRunwayDays?: number }
+  ): Promise<SavingsRunwayOut> {
+    const qs = new URLSearchParams({ currency: "INR" });
+    if (opts?.dailyEssentialsOverride) {
+      qs.set("daily_essentials_override", opts.dailyEssentialsOverride);
+    }
+    if (opts?.targetRunwayDays) {
+      qs.set("target_runway_days", String(opts.targetRunwayDays));
+    }
+    return request<SavingsRunwayOut>(`/savings/runway?${qs.toString()}`, {}, token);
+  },
+
+  async planSavingsRunway(
+    token: string,
+    payload: {
+      daily_essentials_override?: string | null;
+      reserve_override?: string | null;
+      target_runway_days: number;
+    }
+  ): Promise<SavingsRunwayOut> {
+    return request<SavingsRunwayOut>(
+      "/savings/runway/plan",
+      { method: "POST", body: JSON.stringify({ currency: "INR", ...payload }) },
+      token
+    );
+  },
+
+  async getTrustDashboard(token: string): Promise<TrustDashboardOut> {
+    return request<TrustDashboardOut>("/trust/dashboard", {}, token);
+  },
+
+  async openGrievanceCase(
+    token: string,
+    payload: {
+      category: string;
+      subject: string;
+      responsible_institution: string;
+    }
+  ): Promise<GrievanceCaseOut> {
+    return request<GrievanceCaseOut>(
+      "/trust/cases",
+      { method: "POST", body: JSON.stringify(payload) },
+      token
+    );
   },
 };

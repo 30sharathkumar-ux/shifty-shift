@@ -444,6 +444,7 @@ function ShiftShieldApp() {
   const handleSimulateDigitalTwin = async (payload: {
     opening_available_cash: string;
     fuel_cost_change_pct: string;
+    demand_drop_pct?: string;
     days_off: number;
     repair_expense: string;
     delayed_payout_amount: string;
@@ -997,6 +998,7 @@ function ShiftShieldApp() {
               {!loading && activeTab === "Profile" && (
                 <AnimatedEntrance key="tab-profile" delay={0} distance={10} style={{ flex: 1 }}>
                   <ProfileScreen
+                    token={activeProfile?.access_token}
                     language={voiceLang}
                     onChangeLang={(lang) => setVoiceLang(lang)}
                     profiles={profiles}

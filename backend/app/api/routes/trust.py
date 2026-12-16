@@ -1,16 +1,31 @@
 """Trust, Grievance Handling & 4-Pillar Gig Worker BFSI Bundle routes."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
+import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_worker
 from app.core.database import get_db
 from app.models.tables import AuditEvent, Worker
+from app.schemas.grievance_trust import (
+    GrievanceCaseCreate,
+    GrievanceCaseOut,
+    GrievanceEscalateRequest,
+    GrievanceVerifyResolutionRequest,
+    TrustDashboardOut,
+)
 from app.schemas.safety import (
     GigWorkerBFSIBundleResponse,
     GrievanceCreateRequest,
     GrievanceTicketOut,
+)
+from app.services.grievance_cases import (
+    build_trust_dashboard,
+    create_grievance_case,
+    escalate_case_externally,
+    list_cases,
+    verify_case_resolution,
 )
 from app.services.trust_bundle import (
     build_gig_worker_bfsi_bundle,
@@ -76,3 +91,57 @@ def resolve_grievance(
             detail="Grievance ticket not found",
         )
     return ticket
+
+
+@router.get("/dashboard", response_model=TrustDashboardOut)
+def get_trust_dashboard(
+    current_worker: Worker = Depends(get_current_worker),
+    db: Session = Depends(get_db),
+) -> TrustDashboardOut:
+    """Return Trust Dashboard summarizing consents, ScamShield checks, and persistent cases."""
+    return build_trust_dashboard(db, worker=current_worker)
+
+
+@router.get("/cases", response_model=list[GrievanceCaseOut])
+def get_persistent_cases(
+    current_worker: Worker = Depends(get_current_worker),
+    db: Session = Depends(get_db),
+) -> list[GrievanceCaseOut]:
+    """List persistent grievance cases for the signed-in worker."""
+    return list_cases(db, worker_id=current_worker.id)
+
+
+@router.post("/cases", response_model=GrievanceCaseOut, status_code=status.HTTP_201_CREATED)
+def open_persistent_case(
+    payload: GrievanceCaseCreate,
+    current_worker: Worker = Depends(get_current_worker),
+    db: Session = Depends(get_db),
+) -> GrievanceCaseOut:
+    """Open a persistent grievance case linked to owned transactions, settlements, claims, or evidence."""
+    return create_grievance_case(db, worker=current_worker, payload=payload)
+
+
+@router.post("/cases/{case_id}/escalate", response_model=GrievanceCaseOut)
+def escalate_persistent_case(
+    case_id: uuid.UUID,
+    payload: GrievanceEscalateRequest,
+    current_worker: Worker = Depends(get_current_worker),
+    db: Session = Depends(get_db),
+) -> GrievanceCaseOut:
+    """Confirm worker-approved external escalation through an official channel."""
+    return escalate_case_externally(
+        db, worker=current_worker, case_id=case_id, payload=payload
+    )
+
+
+@router.post("/cases/{case_id}/verify-resolution", response_model=GrievanceCaseOut)
+def verify_persistent_case_resolution(
+    case_id: uuid.UUID,
+    payload: GrievanceVerifyResolutionRequest,
+    current_worker: Worker = Depends(get_current_worker),
+    db: Session = Depends(get_db),
+) -> GrievanceCaseOut:
+    """Record verified institutional resolution without premature recovery claims."""
+    return verify_case_resolution(
+        db, worker=current_worker, case_id=case_id, payload=payload
+    )
