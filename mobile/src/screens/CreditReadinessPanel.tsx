@@ -41,7 +41,7 @@ export function CreditReadinessPanel({ token }: { token: string }) {
     try {
       await api.submitPartnerApplication(token, {
         product_type: "credit_readiness",
-        partner_name: "Sandbox Regulated NBFC (Simulated)",
+        partner_name: "Sample Lending Partner (Preview)",
         requested_amount: "5000.00",
         separate_consent_confirmed: true,
         disclosure_acknowledged: true,
@@ -49,7 +49,7 @@ export function CreditReadinessPanel({ token }: { token: string }) {
       setConsentChecked(false);
       await loadData();
     } catch {
-      setError("Sandbox partner request failed; no application submitted.");
+      setError("Could not submit preview request; nothing was sent.");
     }
   };
 
@@ -64,7 +64,7 @@ export function CreditReadinessPanel({ token }: { token: string }) {
       <View style={styles.rowBetween}>
         <Text style={styles.title}>Credit Readiness Context</Text>
         <StatusPill
-          label={readiness?.live_lending_enabled ? "Partner Enabled" : "Sandbox Only"}
+          label={readiness?.live_lending_enabled ? "Partner Enabled" : "Preview Only"}
           tone="info"
         />
       </View>
@@ -96,19 +96,19 @@ export function CreditReadinessPanel({ token }: { token: string }) {
           >
             <Text style={styles.checkbox}>{consentChecked ? "[x]" : "[ ]"}</Text>
             <Text style={styles.metaText}>
-              I separately consent to share a sandbox-only ₹5,000 readiness snapshot (revocable anytime).
+              I agree to share a ₹5,000 sample income check for preview only (you can cancel anytime).
             </Text>
           </Pressable>
 
           <PrimaryButton
-            label="Submit Sandbox Application"
+            label="Try Sample Application"
             onPress={() => void handleSandboxApply()}
             disabled={!consentChecked || loading}
             tone="navy"
           />
 
           {apps.length === 0 ? (
-            <Text style={styles.metaText}>No sandbox partner applications submitted yet.</Text>
+            <Text style={styles.metaText}>No sample loan checks tried yet.</Text>
           ) : (
             apps.slice(0, 3).map((app) => (
               <View key={app.id} style={styles.appRow}>

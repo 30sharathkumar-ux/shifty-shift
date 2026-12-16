@@ -94,7 +94,7 @@ export function PassportPanel({ token }: { token: string }) {
         <Text style={s.title}>Worker Income Passport</Text>
         {preview && (
           <StatusPill
-            label={preview.is_synthetic ? "SYNTHETIC DEMO" : preview.overall_verification_status}
+            label={preview.is_synthetic ? "DEMO PREVIEW" : preview.overall_verification_status}
             tone={preview.is_synthetic ? "warning" : "info"}
           />
         )}

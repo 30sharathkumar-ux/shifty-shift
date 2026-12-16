@@ -485,7 +485,7 @@ export function PlanScreen({
                   {scenarioResult.input_labels.map((lbl, idx) => (
                     <StatusPill
                       key={idx}
-                      label={`${lbl.name}: ${lbl.value} (${lbl.provenance})`}
+                      label={`${lbl.name}: ${lbl.value}${lbl.provenance === "hypothetical" ? " (test)" : ""}`}
                       tone={lbl.provenance === "hypothetical" ? "warning" : "neutral"}
                     />
                   ))}

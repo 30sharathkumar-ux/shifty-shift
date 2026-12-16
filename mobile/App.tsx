@@ -233,8 +233,8 @@ function ShiftShieldApp() {
     } catch (err) {
       setError(
         err instanceof Error
-          ? `Backend unreachable at ${API_BASE_URL} (${err.message}). Start FastAPI with --host 0.0.0.0 --port 8002.`
-          : `Backend unreachable at ${API_BASE_URL}`
+          ? `Unable to reach ShiftShield right now (${err.message}). Please try again.`
+          : "Unable to reach ShiftShield right now. Please try again."
       );
       setLoading(false);
     }

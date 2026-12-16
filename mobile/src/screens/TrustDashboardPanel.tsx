@@ -51,7 +51,7 @@ export function TrustDashboardPanel({ token }: { token: string }) {
       {dashboard ? (
         <View style={styles.body}>
           <Text style={styles.metaText}>
-            Active Consents: {dashboard.active_consents_count} · Revoked: {dashboard.revoked_consents_count} · Audit Logs: {dashboard.audit_events_count}
+            Active Permissions: {dashboard.active_consents_count} · Turned Off: {dashboard.revoked_consents_count} · Activity Records: {dashboard.audit_events_count}
           </Text>
           <Text style={styles.metaText}>
             Official Escalation: {dashboard.official_escalation_channels.join(" · ")}

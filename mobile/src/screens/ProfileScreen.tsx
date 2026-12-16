@@ -321,12 +321,11 @@ export function ProfileScreen({
         <>
         <SectionCard>
           <View style={styles.rowBetween}>
-            <Text style={styles.sectionTitle}>Paytm Partner Payout Adapter</Text>
-            <StatusPill label="DEMO SANDBOX" tone="info" />
+            <Text style={styles.sectionTitle}>Paytm Partner Payouts</Text>
+            <StatusPill label="SAMPLE PREVIEW" tone="info" />
           </View>
           <Text style={styles.helperText}>
-            Standalone architecture with a mock payout adapter. Live payouts require authorised Paytm
-            partner credentials and approval.
+            Preview payout requests in sample mode. Live payouts activate once your partner account is approved.
           </Text>
           {sampleIncentives.map((inc) => (
             <View key={inc.incentive_id} style={styles.listRow}>
@@ -386,7 +385,7 @@ export function ProfileScreen({
           <SectionCard>
             <View style={styles.rowBetween}>
               <Text style={styles.sectionTitle}>{t.grievanceCenter} ({grievances.length})</Text>
-              <StatusPill label="24H / 1930 SLA" tone="info" />
+              <StatusPill label="24H SUPPORT / 1930" tone="info" />
             </View>
             <Text style={styles.helperText}>
               Report delayed payouts, platform fee disputes, or suspected scam calls by voice (“File grievance delayed payout 900”) or 1-tap preset below.
@@ -397,7 +396,7 @@ export function ProfileScreen({
                   label: "⏳ Delayed Payout ₹900",
                   category: "payout_delay",
                   subject: "Delayed Partner Payout",
-                  description: "Partner shift payout pending settlement beyond SLA.",
+                  description: "Partner shift payout still waiting past expected payout time.",
                   disputed_amount: "900.00",
                 },
                 {

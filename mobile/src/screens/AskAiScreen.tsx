@@ -372,10 +372,10 @@ export function AskAiScreen({
                 <PulseDot color={colors.emerald} />
                 <Text style={styles.sectionTitle}>{t.titleCopilot}</Text>
               </View>
-              <StatusPill label="TOOL-GROUNDED" tone="success" />
+              <StatusPill label="VERIFIED NUMBERS" tone="success" />
             </View>
             <Text style={styles.helperText}>
-              Tap Speak Live or say any command in English, Kannada, Hindi, or Malayalam. Zero typing needed — answers come strictly from deterministic ShiftShield calculations.
+              Tap Speak Live or say any question in English, Kannada, Hindi, or Malayalam. Every rupee figure comes directly from your ShiftShield records.
             </Text>
 
             <View style={styles.chipWrap}>
@@ -498,7 +498,7 @@ export function AskAiScreen({
                     </Text>
                   </SpringPressable>
                   <Text style={styles.metaText}>
-                    {lastResponse.detected_language.toUpperCase()} · {lastResponse.llm_provider_used}
+                    {lastResponse.detected_language.toUpperCase()}
                   </Text>
                 </View>
               </View>
@@ -531,7 +531,7 @@ export function AskAiScreen({
 
               {Object.keys(lastResponse.supporting_figures).length > 0 && (
                 <View style={styles.figuresBox}>
-                  <Text style={styles.subTitle}>Verified Tool Figures</Text>
+                  <Text style={styles.subTitle}>Verified Figures</Text>
                   <View style={styles.figuresGrid}>
                     {Object.entries(lastResponse.supporting_figures).map(([k, v]) => (
                       <View key={k} style={styles.figureTile}>
@@ -545,10 +545,10 @@ export function AskAiScreen({
 
               {lastResponse.tool_traces.length > 0 && (
                 <View style={styles.subBox}>
-                  <Text style={styles.subTitle}>Tools Executed</Text>
+                  <Text style={styles.subTitle}>How We Checked This</Text>
                   {lastResponse.tool_traces.map((t, idx) => (
                     <Text key={idx} style={styles.metaText}>
-                      • {t.tool_name}: {t.summary}
+                      • {t.summary}
                     </Text>
                   ))}
                 </View>

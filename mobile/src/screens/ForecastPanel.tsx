@@ -45,7 +45,7 @@ export function ForecastPanel({ token }: { token: string }) {
       const updated = await api.getForecastOverview(token, horizonDays);
       setOverview(updated);
     } catch {
-      setError("Failed to save forecast snapshot.");
+      setError("Failed to save income forecast.");
     } finally {
       setSaving(false);
     }
@@ -122,14 +122,14 @@ export function ForecastPanel({ token }: { token: string }) {
 
           {preview.baseline_comparisons.length > 0 && (
             <View style={s.table}>
-              <Text style={s.tableTitle}>Backtest Comparison (Out-of-Sample)</Text>
+              <Text style={s.tableTitle}>Accuracy Check on Past Shifts</Text>
               {preview.baseline_comparisons.map((m) => (
                 <View key={m.model_name} style={s.tableRow}>
                   <Text style={[s.cellName, m.selected && s.selectedText]}>
-                    {m.selected ? `✓ ${m.model_name}` : m.model_name}
+                    {m.selected ? `✓ ${m.model_name.replace(/_/g, " ")}` : m.model_name.replace(/_/g, " ")}
                   </Text>
-                  <Text style={s.cellVal}>MAE ₹{formatInr(m.mae)}</Text>
-                  <Text style={s.cellVal}>Cov {m.interval_coverage_pct}%</Text>
+                  <Text style={s.cellVal}>Avg diff ₹{formatInr(m.mae)}</Text>
+                  <Text style={s.cellVal}>Match {m.interval_coverage_pct}%</Text>
                 </View>
               ))}
             </View>
@@ -138,7 +138,7 @@ export function ForecastPanel({ token }: { token: string }) {
           <Text style={s.disclaimer}>{preview.disclaimer}</Text>
 
           <PrimaryButton
-            label={saving ? "Saving snapshot…" : "Save Forecast Snapshot"}
+            label={saving ? "Saving…" : "Save Forecast"}
             onPress={() => {
               if (!saving) void handleSaveSnapshot();
             }}
@@ -147,7 +147,7 @@ export function ForecastPanel({ token }: { token: string }) {
 
           {overview && overview.recent_runs.length > 0 && (
             <Text style={s.meta}>
-              Saved snapshots: {overview.recent_runs.length} (latest hash {overview.recent_runs[0].data_snapshot_hash.slice(0, 8)})
+              Saved forecasts: {overview.recent_runs.length}
             </Text>
           )}
         </View>

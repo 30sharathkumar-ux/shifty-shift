@@ -460,7 +460,7 @@ export function VoiceCommandDock({
               languageHint: activeLangRef.current,
             });
           } catch (err) {
-            setVoiceStatusMsg(err instanceof Error ? err.message : "Sarvam voice audio failed");
+            setVoiceStatusMsg(err instanceof Error ? err.message : "Could not process voice recording");
           } finally {
             setIsProcessing(false);
           }

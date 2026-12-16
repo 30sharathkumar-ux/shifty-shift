@@ -850,7 +850,7 @@ export function IncomeLedgerScreen({
             <SectionCard>
               <View style={styles.rowBetween}>
                 <Text style={styles.sectionTitle}>Shareable Income Summary</Text>
-                <StatusPill label="PROVENANCE TAGGED" tone="info" />
+                <StatusPill label="SOURCE VERIFIED" tone="info" />
               </View>
               <Text style={styles.helperText}>
                 Generate a clear summary showing gross payouts, work costs, net earnings, and

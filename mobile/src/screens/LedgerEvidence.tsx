@@ -146,11 +146,11 @@ export function Details({ id, token, onPosted }: Props & { id: string }) {
     {detail && tx && <>
       <Text style={styles.title}>{amount(tx.amount, tx.currency)} · {label(tx.category || tx.economic_type)}</Text>
       <Text>{tx.mode} · {tx.status} · {tx.review_state === "confirmed" ? "Confirmed" : "Historical posting"}</Text>
-      <Text>Recorded provenance {label(tx.provenance)} · Stored verification label {label(tx.verification_status)}</Text>
+      <Text>Source: {label(tx.provenance)} · Status: {label(tx.verification_status)}</Text>
       {detail.evidence.map(row => <Trace key={row.evidence_id ?? "ledger"} row={row}
         onRemove={evidenceId => { setNotice(""); setAction({ kind: "remove", evidenceId }); }} />)}
       {!!detail.audit.length && <View style={styles.line}>
-        <Text style={styles.title}>Audit history</Text>
+        <Text style={styles.title}>Activity history</Text>
         {detail.audit.map((entry, index) => <Text key={index}>
           {day(entry.at)} · {entry.actor} · {label(entry.action)}
           {entry.classification && " · " + label(entry.classification)}
@@ -167,7 +167,7 @@ export function Details({ id, token, onPosted }: Props & { id: string }) {
     </>}
     {action && <View style={styles.line}>
       <Text>{action.kind === "remove"
-        ? "Permanently remove optional source details. The amount and audit history stay in your ledger."
+        ? "Permanently remove optional source details. The amount and activity history stay in your ledger."
         : "Set classification to " + label(action.label) + ". This replaces the posting and may update totals."}</Text>
       <PrimaryButton label={action.kind === "remove" ? "Confirm removal" : "Confirm correction"} disabled={busy} onPress={apply} />
       <QuickChip label="Cancel" selected={false} onPress={() => { if (!busy) setAction(undefined); }} />

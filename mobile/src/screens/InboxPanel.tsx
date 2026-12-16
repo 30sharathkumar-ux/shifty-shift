@@ -183,7 +183,7 @@ export function InboxPanel({
         <Text style={s.heading}>Import inbox</Text>
         <Text style={[s.badge, active && s.ready]}>{state.toUpperCase()}</Text>
       </View>
-      <Text style={s.body}>Synthetic data only · Nothing is posted until you confirm it.</Text>
+      <Text style={s.body}>Sample preview · Nothing is saved until you confirm it.</Text>
       <View style={s.wrap}>
         {sources.map(item => <QuickChip key={item.id} label={item.source_name}
           selected={item.id === sourceId} onPress={() => !busy && onSource(item.id)} />)}
