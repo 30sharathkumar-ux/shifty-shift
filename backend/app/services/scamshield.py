@@ -6,6 +6,10 @@ Deterministic rule-based pattern detection. Never labels any message definitivel
 import re
 
 from app.schemas.safety import ScamIndicator, ScamShieldAnalyzeResponse
+from app.services.audit import redact_metadata
+
+
+_SECRET_SNIPPET = re.compile(r"\b\d{4,8}\b")
 
 
 _RULES = [
@@ -56,6 +60,28 @@ _RULES = [
         ),
     ),
     (
+        "fake_payment_confirmation",
+        "high",
+        "Suspicious payment confirmation or cashback claim cue",
+        "Verify credits directly in your official bank/UPI app statement; SMS-only payment confirmations or cashback links can be spoofed.",
+        re.compile(
+            r"(click\s+(?:here|link)\s+to\s+(?:claim|accept|receive)|"
+            r"(?:cashback|reward|refund)\s+(?:pending|approved|credited).*https?://|"
+            r"fake\s*utr|upi\s*collect\s*(?:approved|pending))",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "impersonation_callback_trap",
+        "medium",
+        "Unsolicited support callback or KYC officer impersonation",
+        "Official support teams do not ask you to call personal mobile numbers to keep your wallet active.",
+        re.compile(
+            r"\b(kyc\s*officer|verification\s*desk|customer\s*care\s*number|helpline\s*whatsapp|call\s*(?:back\s*)?(?:immediately|now)\s*(?:on|at))\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
         "suspicious_link",
         "medium",
         "URL or shortened link in message",
@@ -71,13 +97,15 @@ def analyze_suspicious_message(message_text: str) -> ScamShieldAnalyzeResponse:
     for code, severity, title, explanation, pattern in _RULES:
         match = pattern.search(message_text)
         if match:
+            safe_snippet = str(redact_metadata(match.group(0)[:80]))
+            safe_snippet = _SECRET_SNIPPET.sub("[digits]", safe_snippet) if code == "upi_pin_otp_request" else safe_snippet
             indicators.append(
                 ScamIndicator(
                     code=code,
                     severity=severity,
                     title=title,
                     explanation=explanation,
-                    matched_evidence=match.group(0)[:80],
+                    matched_evidence=safe_snippet,
                 )
             )
 
@@ -120,3 +148,26 @@ def analyze_suspicious_message(message_text: str) -> ScamShieldAnalyzeResponse:
         official_reporting_guidance=official_reporting_guidance,
         disclaimer=disclaimer,
     )
+
+
+def evaluate_scamshield_benchmark(cases: list[tuple[str, bool]]) -> dict:
+    """Evaluate benign (False) and suspicious (True) synthetic messages and record FP/FN."""
+    tp = fp = tn = fn = 0
+    for text, expected_suspicious in cases:
+        res = analyze_suspicious_message(text)
+        flagged = res.assessment_status in {"high_risk_indicators", "suspicious_indicators"}
+        if expected_suspicious and flagged:
+            tp += 1
+        elif expected_suspicious and not flagged:
+            fn += 1
+        elif not expected_suspicious and flagged:
+            fp += 1
+        else:
+            tn += 1
+    return {
+        "total": len(cases),
+        "true_positives": tp,
+        "false_positives": fp,
+        "true_negatives": tn,
+        "false_negatives": fn,
+    }

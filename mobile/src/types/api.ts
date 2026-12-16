@@ -783,6 +783,7 @@ export interface DigitalTwinDayPoint {
   label: string;
   is_day_off: boolean;
   projected_inflow: string;
+  pending_settlement_inflow?: string;
   projected_work_cost: string;
   obligation_outflow: string;
   extra_scenario_outflow: string;
@@ -806,8 +807,15 @@ export interface DigitalTwinResponse {
   first_shortfall_date: string | null;
   total_projected_inflows: string;
   total_projected_work_costs: string;
+  total_projected_net_earnings?: string;
+  total_pending_settlements?: string;
   total_scheduled_obligations: string;
   total_extra_scenario_costs: string;
+  is_hypothetical?: boolean;
+  protection_status?: string;
+  protection_summary?: string;
+  forecast_model_name?: string | null;
+  forecast_status?: string | null;
   timeline: DigitalTwinDayPoint[];
   assumptions: string[];
   warnings: string[];
@@ -914,6 +922,9 @@ export interface ScenarioComparison {
   scenario_is_shortfall: boolean;
   net_impact_delta: string;
   formula_explanation: string;
+  pending_settlements_amount?: string;
+  protection_status?: string;
+  is_hypothetical?: boolean;
   input_labels: ScenarioInputLabel[];
   assumptions: string[];
   warnings: string[];
@@ -965,6 +976,8 @@ export interface CopilotQueryResponse {
   llm_provider_used: string;
   data_provenance_notes: string[];
   ui_action?: Record<string, unknown> | null;
+  evidence_references?: string[];
+  clarification_needed?: boolean;
 }
 
 export interface CopilotConfirmEntriesResponse {
@@ -1123,4 +1136,294 @@ export interface GigWorkerBFSIBundle {
   open_grievances_count: number;
   pillars: BFSIBundlePillar[];
   disclaimer: string;
+}
+
+export interface ForecastBand {
+  daily_low: string;
+  daily_expected: string;
+  daily_high: string;
+  horizon_low: string;
+  horizon_expected: string;
+  horizon_high: string;
+}
+
+export interface ForecastModelMetric {
+  model_name: string;
+  mae: string;
+  mape_pct: string | null;
+  interval_coverage_pct: string;
+  eval_points: number;
+  selected: boolean;
+}
+
+export interface ForecastDayEstimate {
+  date: string;
+  weekday: string;
+  income_low: string;
+  income_expected: string;
+  income_high: string;
+  work_expense_low: string;
+  work_expense_expected: string;
+  work_expense_high: string;
+  pending_settlement_inflow: string;
+  scheduled_obligation_outflow: string;
+}
+
+export interface ForecastResponse {
+  run_id: string | null;
+  worker_id: string;
+  mode: string;
+  status: string;
+  horizon_days: number;
+  currency: string;
+  as_of_date: string;
+  model_name: string;
+  model_version: string;
+  data_snapshot_hash: string;
+  sample_active_days: number;
+  sample_calendar_days: number;
+  missing_days_count: number;
+  irregular_schedule: boolean;
+  income_band: ForecastBand;
+  work_expense_band: ForecastBand;
+  pending_settlements_total: string;
+  scheduled_obligations_total: string;
+  model_disabled_reason: string | null;
+  baseline_comparisons: ForecastModelMetric[];
+  daily_breakdown: ForecastDayEstimate[];
+  warnings: string[];
+  disclaimer: string;
+  created_at: string | null;
+}
+
+export interface ForecastRunSummary {
+  id: string;
+  horizon_days: number;
+  currency: string;
+  as_of_date: string;
+  model_name: string;
+  model_version: string;
+  data_snapshot_hash: string;
+  status: string;
+  sample_active_days: number;
+  sample_calendar_days: number;
+  created_at: string;
+}
+
+export interface ForecastOverviewResponse {
+  preview: ForecastResponse;
+  recent_runs: ForecastRunSummary[];
+}
+
+export interface PassportSourceCoverage {
+  source_name: string;
+  work_category: string;
+  earned_gross: string;
+  earned_net_of_deductions: string;
+  record_count: number;
+  provenance_counts: Record<string, number>;
+  verification_level: string;
+}
+
+export interface PassportPreviewOut {
+  worker_label: string;
+  is_synthetic: boolean;
+  period_start: string;
+  period_end: string;
+  currency: string;
+  earned_gross: string;
+  platform_deductions: string;
+  earned_net: string;
+  received_cash: string;
+  recorded_work_costs: string;
+  net_work_earnings: string;
+  personal_expenses: string;
+  remaining_recorded_cash: string;
+  overall_verification_status: string;
+  coverage_days_with_records: number;
+  total_period_days: number;
+  provenance_summary: Record<string, number>;
+  source_coverage: PassportSourceCoverage[];
+  missing_data_disclosures: string[];
+  privacy_notice: string;
+  disclaimer: string;
+}
+
+export interface PassportExportOut {
+  passport_id: string;
+  share_token: string;
+  share_url: string;
+  purpose: string;
+  recipient_label: string | null;
+  expires_at: string;
+  revoked_at: string | null;
+  created_at: string;
+  preview: PassportPreviewOut;
+  plain_text_export: string;
+  csv_export: string;
+}
+
+export interface PassportRecordSummary {
+  passport_id: string;
+  period_start: string;
+  period_end: string;
+  currency: string;
+  purpose: string;
+  recipient_label: string | null;
+  is_synthetic: boolean;
+  status: string;
+  expires_at: string;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export interface CreditReadinessOut {
+  worker_id: string;
+  currency: string;
+  is_synthetic: boolean;
+  live_lending_enabled: boolean;
+  disclosure_version: string;
+  net_work_earnings_30d: string;
+  essential_obligations_30d: string;
+  estimated_monthly_surplus: string;
+  active_days_30d: number;
+  daily_income_min: string | null;
+  daily_income_max: string | null;
+  income_variability_spread_pct: string | null;
+  verified_record_pct: string;
+  affordability_band: string;
+  missing_evidence: string[];
+  transparent_assumptions: string[];
+  prohibited_inputs_note: string;
+  partner_decision_attribution: string;
+}
+
+export interface PartnerApplicationOut {
+  id: string;
+  worker_id: string;
+  product_type: string;
+  partner_name: string;
+  provider_mode: string;
+  consent_record_id: string | null;
+  passport_id: string | null;
+  requested_amount: string;
+  currency: string;
+  disclosure_version: string;
+  status: string;
+  partner_attribution_note: string;
+  created_at: string;
+  withdrawn_at: string | null;
+}
+
+export interface InsurancePolicyOut {
+  id: string;
+  worker_id: string;
+  provider_name: string;
+  policy_kind: string;
+  policy_number_masked: string;
+  terms_reference: string;
+  official_contact: string;
+  effective_from: string;
+  effective_to: string;
+  coverage_amount: string;
+  currency: string;
+  eligibility_note: string;
+  exclusions_reference: string;
+  source_status: string;
+  duplicate_group_key: string;
+  expiry_status: string;
+  created_at: string;
+}
+
+export interface BenefitDiscoveryItem {
+  key: string;
+  title: string;
+  category: string;
+  source_status: string;
+  eligibility_note: string;
+  official_channel: string;
+  auto_enrolled: boolean;
+}
+
+export interface InsuranceClaimOut {
+  id: string;
+  worker_id: string;
+  policy_id: string;
+  incident_type: string;
+  incident_date: string;
+  claimed_amount: string;
+  currency: string;
+  status: string;
+  submission_mode: string;
+  checklist_json: Array<Record<string, unknown>>;
+  created_at: string;
+}
+
+export interface CoverageInventoryOut {
+  worker_id: string;
+  policies: InsurancePolicyOut[];
+  duplicate_coverage_warnings: string[];
+  benefit_discovery: BenefitDiscoveryItem[];
+  safety_notice: string;
+}
+
+export interface SavingsRunwayOut {
+  worker_id: string;
+  currency: string;
+  as_of_date: string;
+  runway_status: string;
+  available_reserve_total: string;
+  reserve_target_total: string;
+  daily_essential_outflow: string | null;
+  denominator_source: string;
+  estimated_runway_days: string | null;
+  target_runway_days: number;
+  target_reserve_needed: string | null;
+  unpaid_obligations_total: string;
+  unpaid_obligations: Array<{
+    id: string;
+    title: string;
+    amount: string;
+    due_date: string;
+    is_essential: boolean;
+    status: string;
+  }>;
+  adaptive_plan: {
+    low_earnings_week: string;
+    typical_week: string;
+    target_gap_amount: string;
+    estimated_weeks_to_target: string | null;
+    note: string;
+  };
+  missing_data_flags: string[];
+  assumptions: string[];
+  transfers_executed: boolean;
+  automatic_debits_enabled: boolean;
+  disclaimer: string;
+}
+
+export interface GrievanceCaseOut {
+  id: string;
+  worker_id: string;
+  category: string;
+  subject: string;
+  responsible_institution: string;
+  status: string;
+  external_report_confirmed: boolean;
+  authorized_channel: string | null;
+  resolution_note: string | null;
+  created_at: string;
+}
+
+export interface TrustDashboardOut {
+  worker_id: string;
+  active_consents_count: number;
+  revoked_consents_count: number;
+  audit_events_count: number;
+  scamshield_checks_count: number;
+  open_cases_count: number;
+  verified_resolved_cases_count: number;
+  cases: GrievanceCaseOut[];
+  official_escalation_channels: string[];
+  trust_controls_note: string;
 }

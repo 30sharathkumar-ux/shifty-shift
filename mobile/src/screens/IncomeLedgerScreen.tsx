@@ -14,6 +14,7 @@ import { documentTypes } from "../ingestion/documentShare";
 import type { SharedDocument } from "../ingestion/SelectedSmsShare";
 import { InboxPanel } from "./InboxPanel";
 import { LedgerEvidence } from "./LedgerEvidence";
+import { PassportPanel } from "./PassportPanel";
 import { ActivityDrilldown } from "./RecordedActivity";
 import { SettlementPanel } from "./SettlementPanel";
 import { ProfitabilityPanel } from "./ProfitabilityPanel";
@@ -885,6 +886,8 @@ export function IncomeLedgerScreen({
                 </View>
               )}
             </SectionCard>
+
+            <PassportPanel token={inboxToken} />
 
             <LedgerEvidence token={inboxToken} onPosted={onInboxPosted} />
 

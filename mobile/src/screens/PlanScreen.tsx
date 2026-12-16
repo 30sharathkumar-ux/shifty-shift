@@ -1,5 +1,7 @@
 import { initialPlan, matchingPlan, type PlanInputs } from "../planning";
+import { ForecastPanel } from "./ForecastPanel";
 import { OpportunityPanel } from "./OpportunityPanel";
+import { SavingsRunwayPanel } from "./SavingsRunwayPanel";
 import React, { useEffect, useState } from "react";
 import {
   Pressable,
@@ -58,6 +60,7 @@ interface Props {
   onSimulateDigitalTwin: (payload: {
     opening_available_cash: string;
     fuel_cost_change_pct: string;
+    demand_drop_pct?: string;
     days_off: number;
     repair_expense: string;
     delayed_payout_amount: string;
@@ -105,6 +108,7 @@ export function PlanScreen({
 
   // Digital Twin controls
   const [fuelChangePct, setFuelChangePct] = useState("15");
+  const [demandDropPct, setDemandDropPct] = useState("0");
   const [twinDaysOff, setTwinDaysOff] = useState("3");
   const [twinRepair, setTwinRepair] = useState("0");
   const [twinDelayedAmt, setTwinDelayedAmt] = useState("0");
@@ -218,6 +222,7 @@ export function PlanScreen({
     await onSimulateDigitalTwin({
       opening_available_cash: availableFunds.trim() || "0",
       fuel_cost_change_pct: fuelChangePct.trim() || "0",
+      demand_drop_pct: demandDropPct,
       days_off: Math.min(30, Math.max(0, parseInt(twinDaysOff, 10) || 0)),
       repair_expense: twinRepair.trim() || "0",
       delayed_payout_amount: twinDelayedAmt.trim() || "0",
@@ -496,6 +501,7 @@ export function PlanScreen({
         </SectionCard>
       )}
 
+      {subTab === "twin" && <ForecastPanel key={`fc-${opportunityToken}`} token={opportunityToken} />}
       {subTab === "twin" && (
         <SectionCard>
           <View style={styles.rowBetween}>
@@ -530,10 +536,20 @@ export function PlanScreen({
               selected={twinRecurring === "400"}
               onPress={() => setTwinRecurring((p) => (p === "400" ? "0" : "400"))}
             />
+            <QuickChip
+              label="📉 -50% Demand"
+              selected={demandDropPct === "50"}
+              onPress={() => setDemandDropPct((p) => (p === "50" ? "0" : "50"))}
+            />
+            <QuickChip
+              label="🚫 No Income (100%)"
+              selected={demandDropPct === "100"}
+              onPress={() => setDemandDropPct((p) => (p === "100" ? "0" : "100"))}
+            />
           </View>
 
           <Text style={styles.metaText}>
-            Assumptions: Opening Cash ₹{availableFunds} · Fuel +{fuelChangePct}% · {twinDaysOff} days off · Repair ₹{twinRepair} · Delay ₹{twinDelayedAmt} · Voice: “Open Digital Twin”
+            Assumptions: Opening Cash ₹{availableFunds} · Fuel +{fuelChangePct}% · Demand -{demandDropPct}% · {twinDaysOff} days off · Repair ₹{twinRepair} · Delay ₹{twinDelayedAmt} · Voice: “Open Digital Twin”
           </Text>
 
           <PrimaryButton
@@ -585,6 +601,30 @@ export function PlanScreen({
                     {formatInr(digitalTwin.income_forecast.daily_high)}/day (method:{" "}
                     {digitalTwin.income_forecast.method})
                   </Text>
+                  <View style={styles.chipWrap}>
+                    <StatusPill
+                      label={digitalTwin.is_hypothetical !== false ? "Hypothetical Simulation" : "Actual"}
+                      tone="warning"
+                    />
+                    {digitalTwin.protection_status && (
+                      <StatusPill
+                        label={`Protection: ${digitalTwin.protection_status}`}
+                        tone={digitalTwin.protection_status === "shortfall_risk" ? "danger" : "info"}
+                      />
+                    )}
+                    {digitalTwin.forecast_model_name && (
+                      <StatusPill label={`Forecast: ${digitalTwin.forecast_model_name}`} tone="neutral" />
+                    )}
+                  </View>
+                  {digitalTwin.total_projected_net_earnings !== undefined && (
+                    <Text style={styles.metaText}>
+                      Projected Net Earnings: ₹{formatInr(digitalTwin.total_projected_net_earnings)} · Pending Settlements: ₹
+                      {formatInr(digitalTwin.total_pending_settlements || "0")}
+                    </Text>
+                  )}
+                  {!!digitalTwin.protection_summary && (
+                    <Text style={styles.metaText}>{digitalTwin.protection_summary}</Text>
+                  )}
                   <Text style={styles.metaText}>{digitalTwin.income_forecast.uncertainty_note}</Text>
 
                   <View style={styles.timelineWrap}>
@@ -769,6 +809,7 @@ export function PlanScreen({
               );
             })}
           </SectionCard>
+          <SavingsRunwayPanel token={opportunityToken} />
         </>
       )}
     </ScrollView>

@@ -10,6 +10,9 @@ import {
 import { QuickChip, SectionCard, StatusPill, PrimaryButton } from "../components/QuickPrimitives";
 import { getStrings, LANGUAGE_OPTIONS, normalizeLang } from "../i18n/translations";
 import { colors, formatInr, radii, spacing } from "../theme/tokens";
+import { CreditReadinessPanel } from "./CreditReadinessPanel";
+import { InsuranceClaimsPanel } from "./InsuranceClaimsPanel";
+import { TrustDashboardPanel } from "./TrustDashboardPanel";
 import {
   AuditEvent,
   ConsentRecord,
@@ -21,6 +24,7 @@ import {
 } from "../types/api";
 
 interface Props {
+  token?: string;
   profiles: DemoProfileSummary[];
   activeWorkerId: string | null;
   consents: ConsentRecord[];
@@ -59,6 +63,7 @@ function getInitials(name?: string | null): string {
 }
 
 export function ProfileScreen({
+  token,
   profiles,
   activeWorkerId,
   consents,
@@ -313,6 +318,7 @@ export function ProfileScreen({
       )}
 
       {openSection === "accounts" && (
+        <>
         <SectionCard>
           <View style={styles.rowBetween}>
             <Text style={styles.sectionTitle}>Paytm Partner Payout Adapter</Text>
@@ -369,10 +375,14 @@ export function ProfileScreen({
             </AnimatedEntrance>
           )}
         </SectionCard>
+          {token ? <CreditReadinessPanel token={token} /> : null}
+          {token ? <InsuranceClaimsPanel token={token} /> : null}
+        </>
       )}
 
       {openSection === "support" && (
         <>
+          {token ? <TrustDashboardPanel token={token} /> : null}
           <SectionCard>
             <View style={styles.rowBetween}>
               <Text style={styles.sectionTitle}>{t.grievanceCenter} ({grievances.length})</Text>

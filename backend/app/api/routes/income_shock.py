@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import ensure_worker_access, get_current_worker
 from app.core.database import get_db
-from app.models.tables import Earning, FinancialAlert, Obligation, Worker
+from app.models.tables import Earning, FinancialAlert, Obligation, SavingsGoal, Worker
 from app.schemas.intelligence import (
     FinancialAlertOut,
     IncomeShockAnalysisOut,
@@ -42,6 +42,13 @@ def analyze_income_shock(
     obligation_rows = db.scalars(
         select(Obligation).where(Obligation.worker_id == current_worker.id)
     ).all()
+    reserve_rows = db.scalars(
+        select(SavingsGoal).where(SavingsGoal.worker_id == current_worker.id)
+    ).all()
+    reserve_saved = sum(
+        (r.current_amount for r in reserve_rows if r.currency == req.currency),
+        Decimal("0.00"),
+    )
 
     daily_points = [
         DailyEarningPoint(
@@ -93,6 +100,7 @@ def analyze_income_shock(
             obligation_horizon_days=horizon_days,
             currency=req.currency,
             is_synthetic_profile=current_worker.is_synthetic,
+            total_reserve_saved=reserve_saved,
         )
     except FinancialCalculationError as exc:
         raise HTTPException(

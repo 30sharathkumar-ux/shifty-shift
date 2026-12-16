@@ -51,6 +51,7 @@ def evaluate_income_shock(
     obligation_horizon_days: int = 14,
     currency: str = "INR",
     is_synthetic_profile: bool = False,
+    total_reserve_saved: Decimal = Decimal("0.00"),
 ) -> IncomeShockAnalysisOut:
     """Compare recent active-day earnings against the worker's prior baseline."""
     expected_currency = currency.strip().upper()
@@ -116,6 +117,16 @@ def evaluate_income_shock(
         "This indicator highlights a change in recorded patterns; it does not predict future income with certainty.",
     ]
 
+    reserve_saved = quantize_money(max(Decimal("0.00"), total_reserve_saved))
+    if upcoming_essential_total <= Decimal("0.00"):
+        protection_status = "covered_buffer" if reserve_saved > Decimal("0.00") else "unassessed"
+    elif reserve_saved >= upcoming_essential_total:
+        protection_status = "reserve_covers_essential"
+    elif reserve_saved > Decimal("0.00"):
+        protection_status = "partial_reserve"
+    else:
+        protection_status = "no_reserve_buffer"
+
     if (
         baseline_active_days < min_baseline_active_days
         or recent_active_days < min_recent_active_days
@@ -148,6 +159,7 @@ def evaluate_income_shock(
             ),
             assumptions=assumptions,
             is_synthetic_profile=is_synthetic_profile,
+            protection_status=protection_status,
         )
 
     baseline_daily_avg = quantize_money(baseline_total / Decimal(baseline_active_days))
@@ -207,6 +219,7 @@ def evaluate_income_shock(
             weekly_pattern_note=weekly_pattern_note,
             assumptions=assumptions,
             is_synthetic_profile=is_synthetic_profile,
+            protection_status=protection_status,
         )
 
     drop_magnitude = abs(pct_change)
@@ -252,6 +265,7 @@ def evaluate_income_shock(
         weekly_pattern_note=weekly_pattern_note,
         assumptions=assumptions,
         is_synthetic_profile=is_synthetic_profile,
+        protection_status=protection_status,
     )
 
 
